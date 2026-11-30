@@ -1661,6 +1661,10 @@
   "@account_sendFeedback": {
     "description": "web accountLocale.sendFeedback"
   },
+  "account_openSourceLicenses": "오픈소스 라이선스",
+  "@account_openSourceLicenses": {
+    "description": "앱 전용 (web 에 없음): 설정 → showLicensePage"
+  },
   "account_logout": "로그아웃",
   "@account_logout": {
     "description": "web accountLocale.logout"

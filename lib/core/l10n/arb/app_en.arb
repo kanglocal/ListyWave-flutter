@@ -380,6 +380,7 @@
   "account_english": "English",
   "account_contact": "Contact us",
   "account_sendFeedback": "Send feedback",
+  "account_openSourceLicenses": "Open source licenses",
   "account_logout": "Log out",
   "account_logoutMessage": "Are you logging out?",
   "account_withdrawal": "Withdrawal",

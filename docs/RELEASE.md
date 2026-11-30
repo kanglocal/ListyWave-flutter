@@ -39,7 +39,7 @@
 ## 5. 라이선스
 
 - ✅ Pretendard SIL OFL 1.1 원문 `assets/licenses/Pretendard-OFL.txt` 를 `bootstrap()` 에서 `LicenseRegistry` 에 등록 (`registerFontLicenses`, 테스트 `test/core/font_license_test.dart`).
-- 👤 앱에는 아직 `showLicensePage` 로 가는 메뉴가 없다 (웹에도 없다). 설정 화면에 "오픈소스 라이선스" 를 둘지 정한다. 두면 패키지 라이선스와 Pretendard 가 함께 나온다.
+- ✅ 설정 화면 → "오픈소스 라이선스" (`showLicensePage`, 앱에만 있는 메뉴). 패키지 라이선스와 Pretendard 가 함께 나온다. 설정은 로그인해야 열린다.
 
 ## 6. 카카오 개발자 콘솔 (웹과 같은 앱)
 

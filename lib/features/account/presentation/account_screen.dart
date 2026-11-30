@@ -21,7 +21,7 @@ const feedbackUrl = 'https://tally.so/r/w51Dpv';
 Future<void> openExternal(String url) =>
     launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
-/// web `/account`: 프로필 설정, 언어, 문의/의견, 로그아웃, 회원탈퇴.
+/// web `/account`: 프로필 설정, 언어, 문의/의견, 로그아웃, 회원탈퇴. 오픈소스 라이선스는 앱에만 있다.
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
@@ -98,6 +98,21 @@ class AccountScreen extends ConsumerWidget {
                 icon: 'assets/icons/message_square.svg',
                 title: l10n.account_sendFeedback,
                 onTap: () => openExternal(feedbackUrl),
+              ),
+            ],
+          ),
+          // web 에 없는 앱 전용 메뉴: 배포하는 패키지·글꼴의 라이선스 고지.
+          _Section(
+            children: [
+              _Row(
+                key: const Key('account.licenses'),
+                icon: 'assets/icons/file_text.svg',
+                title: l10n.account_openSourceLicenses,
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: 'ListyWave',
+                  useRootNavigator: true,
+                ),
               ),
             ],
           ),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:listywave_app/app/router.dart';
@@ -52,6 +53,41 @@ void main() {
 
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(_appLocale(tester), const Locale('en'));
+  });
+
+  testWidgets('오픈소스 라이선스: 의견 보내기 아래, 로그아웃 위에 있고 라이선스 화면에 등록한 라이선스가 나온다', (
+    tester,
+  ) async {
+    LicenseRegistry.reset();
+    addTearDown(LicenseRegistry.reset);
+    LicenseRegistry.addLicense(
+      () => Stream.value(
+        const LicenseEntryWithLineBreaks(['Pretendard'], 'SIL OFL 1.1'),
+      ),
+    );
+    final (container, _) = await pumpWithApi(tester, userId: 9);
+    container.read(routerProvider).push(AppRoutes.account);
+    await settle(tester);
+
+    final row = find.byKey(const Key('account.licenses'));
+    final rowY = tester.getCenter(row).dy;
+    expect(rowY, greaterThan(tester.getCenter(find.text('의견 보내기')).dy));
+    expect(
+      rowY,
+      lessThan(tester.getCenter(find.byKey(const Key('account.logout'))).dy),
+    );
+    expect(find.text('오픈소스 라이선스'), findsOneWidget);
+
+    await _tap(tester, row);
+
+    expect(find.byType(LicensePage), findsOneWidget);
+    expect(find.text('ListyWave'), findsOneWidget);
+    expect(find.text('Pretendard'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton).hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.byType(LicensePage), findsNothing);
+    expect(row, findsOneWidget);
   });
 
   testWidgets('로그아웃: 확인하면 PATCH /auth/kakao 후 로그아웃 상태로 홈에 간다', (tester) async {
