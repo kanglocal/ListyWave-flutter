@@ -17,45 +17,84 @@ const _barrierColor = Color(0x33323A43);
 
 /// 리스트·댓글·답글 신고 시트 (web `ReportSheet.tsx`). 로그인한 사용자만 열도록 부르는 쪽에서 막는다.
 /// 댓글 sheet 위에서도 열리므로 root navigator 에 띄운다.
+///
+/// 안내는 web toast 처럼 가려지지 않게 띄운다: 시트를 닫으면 [context] 화면 (댓글 sheet 등) 위에,
+/// 시트가 열려 있으면 시트 위에.
 Future<void> showReportSheet(
   BuildContext context, {
   required ReportTargetType targetType,
   required int targetId,
-}) => showModalBottomSheet<void>(
-  context: context,
-  useRootNavigator: true,
-  isScrollControlled: true,
-  useSafeArea: true,
-  backgroundColor: AppColors.white,
-  barrierColor: _barrierColor,
-  constraints: BoxConstraints(
-    maxWidth: 430,
-    maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-  ),
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
-  ),
-  builder: (sheetContext) => Padding(
-    // 키보드가 올라오면 상세 입력칸이 가려지지 않게 올린다.
-    padding: EdgeInsets.fromLTRB(
-      0,
-      0,
-      0,
-      MediaQuery.viewInsetsOf(sheetContext).bottom,
+}) {
+  final callerMessenger = ScaffoldMessenger.maybeOf(context);
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    // 흰 배경과 둥근 모서리는 아래 내용이 그린다. 시트 영역에 안내용 Scaffold 를 깔기 위해서다.
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    barrierColor: _barrierColor,
+    constraints: BoxConstraints(
+      maxWidth: 430,
+      maxHeight: MediaQuery.sizeOf(context).height * 0.85,
     ),
-    child: ReportSheet(targetType: targetType, targetId: targetId),
-  ),
-);
+    builder: (sheetContext) => ScaffoldMessenger(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        resizeToAvoidBottomInset: false,
+        body: Stack(
+          children: [
+            // 내용 위쪽 빈 곳은 바깥과 같다: 누르면 닫는다.
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(sheetContext).pop(),
+              ),
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
+                ),
+                child: Padding(
+                  // 키보드가 올라오면 상세 입력칸이 가려지지 않게 올린다.
+                  padding: EdgeInsets.fromLTRB(
+                    0,
+                    0,
+                    0,
+                    MediaQuery.viewInsetsOf(sheetContext).bottom,
+                  ),
+                  child: ReportSheet(
+                    targetType: targetType,
+                    targetId: targetId,
+                    callerMessenger: callerMessenger,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
 
 class ReportSheet extends ConsumerStatefulWidget {
   const ReportSheet({
     super.key,
     required this.targetType,
     required this.targetId,
+    this.callerMessenger,
   });
 
   final ReportTargetType targetType;
   final int targetId;
+
+  /// 시트를 닫을 때 안내를 띄울 곳 (시트를 연 화면). 없으면 시트 위에 띄운다.
+  final ScaffoldMessengerState? callerMessenger;
 
   @override
   ConsumerState<ReportSheet> createState() => _ReportSheetState();
@@ -91,24 +130,34 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
             detail: detail.isEmpty ? null : detail,
           );
       if (!mounted) return;
-      showToast(context, l10n.toast_reportSuccess);
-      Navigator.of(context).pop();
+      _closeWithToast(l10n.toast_reportSuccess);
     } on Exception catch (e) {
       if (!mounted) return;
       setState(() => _sending = false);
       final code = AppException.from(e).code;
       // 정지 회원 안내는 dio 공통 처리(SuspendedUserInterceptor)가 띄운다.
       if (code == 'SUSPENDED_USER') return;
-      showToast(context, switch (code) {
+      final message = switch (code) {
         'DUPLICATE_REPORT' => l10n.toast_reportDuplicate,
         'CANNOT_REPORT_OWN_CONTENT' => l10n.toast_reportOwnContent,
         'RESOURCE_NOT_FOUND' => l10n.toast_reportNotFound,
         _ => l10n.toast_reportFailed,
-      });
+      };
       if (code == 'DUPLICATE_REPORT' || code == 'CANNOT_REPORT_OWN_CONTENT') {
-        Navigator.of(context).pop();
+        _closeWithToast(message);
+      } else {
+        // web 처럼 시트를 열어 둔 채 시트 위에 안내한다.
+        showToast(context, message);
       }
     }
+  }
+
+  void _closeWithToast(String message) {
+    showToastOn(
+      widget.callerMessenger ?? ScaffoldMessenger.maybeOf(context),
+      message,
+    );
+    Navigator.of(context).pop();
   }
 
   @override

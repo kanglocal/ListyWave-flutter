@@ -43,8 +43,9 @@ Future<void> showCommentsSheet(BuildContext context, {required int listId}) =>
           expand: false,
           initialChildSize: 0.8,
           maxChildSize: 0.95,
-          builder: (context, controller) =>
-              CommentsSheet(listId: listId, scrollController: controller),
+          builder: (context, controller) => SheetToastHost(
+            child: CommentsSheet(listId: listId, scrollController: controller),
+          ),
         ),
       ),
     );

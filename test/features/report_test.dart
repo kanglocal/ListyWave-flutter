@@ -249,6 +249,54 @@ void main() {
       ]);
       expect(find.text(_successToast), findsOneWidget);
     });
+
+    testWidgets('댓글 신고 결과 안내는 댓글 sheet 에 가리지 않고 보인다', (tester) async {
+      await _openDetail(
+        tester,
+        onMock: (api) => api.adapter.onPost(
+          '/reports',
+          (s) => s.reply(201, {'reportId': 2}),
+          data: Matchers.any,
+        ),
+      );
+      await _openComments(tester);
+
+      await _tapVisible(tester, find.byKey(const Key('comment.33.report')));
+      await settle(tester);
+      await _tapVisible(tester, find.byKey(const Key('report.reason.ABUSE')));
+      await tester.pump();
+      await _tapVisible(tester, find.byKey(const Key('report.submit')));
+      await settle(tester);
+
+      // 댓글 sheet 는 열려 있고, 안내는 그 위에 있다 (modal barrier 아래 root SnackBar 는 hitTestable 이 아니다).
+      expect(find.byKey(const Key('comment.33.report')), findsOneWidget);
+      expect(find.text(_successToast).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('신고가 실패하면 시트를 열어 둔 채 시트 위에 안내한다 (web 과 같다)', (tester) async {
+      await _openDetail(
+        tester,
+        onMock: (api) => api.adapter.onPost(
+          '/reports',
+          (s) => s.reply(500, _errorBody(500, 'INTERNAL_SERVER_ERROR')),
+          data: Matchers.any,
+        ),
+      );
+      await _openComments(tester);
+
+      await _tapVisible(tester, find.byKey(const Key('comment.33.report')));
+      await settle(tester);
+      await _tapVisible(tester, find.byKey(const Key('report.reason.SPAM')));
+      await tester.pump();
+      await _tapVisible(tester, find.byKey(const Key('report.submit')));
+      await settle(tester);
+
+      expect(find.text('댓글 신고'), findsOneWidget);
+      expect(
+        find.text('신고에 실패했어요. 잠시 후 다시 시도해 주세요.').hitTestable(),
+        findsOneWidget,
+      );
+    });
   });
 
   group('정지 회원 로그인', () {
