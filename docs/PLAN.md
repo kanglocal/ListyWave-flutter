@@ -654,6 +654,10 @@ flutter test --coverage
 | Q9 | iOS 최소 버전 / Android minSdk | 패키지 호환성 | iOS 13+, Android minSdk 23 (flutter_secure_storage, webview_flutter 요구치 이상) |
 | Q10 | 태블릿 지원 | 레이아웃 | 폰 우선. 태블릿은 가운데 정렬 maxWidth 600 으로 대응한다 |
 | Q11 | iOS 심사 대응: Sign in with Apple (B4) 을 도입하는가 | 카카오 단독 로그인은 Guideline 4.8 반려 위험이 있다 | 도입을 권장한다. 서버 B4 가 불가하면 Android 를 먼저 출시하고 iOS 는 보류한다 |
+| Q12 | 탈퇴 후 30일 완전 삭제 때 프로필·배경 이미지 파일도 지우는가 (서버 담당). back `39a98e5` 의 `UserDeleteBatchService.deleteImagesQuietly` 는 리스트 이미지만 지운다 | 개인정보처리방침 "탈퇴 시 삭제" 문구와 스토어 계정 삭제 요건 | 서버에 프로필·배경 이미지 삭제를 추가해 달라고 요청한다. 추가 전에는 방침에 "이미지 파일은 [확인 필요]" 로 남긴다 (`docs/store/STORE_COPY.md`) |
+| Q13 | 탈퇴 때 카카오 연결 끊기 (`/v1/user/unlink`) 를 하는가 (서버 담당). 지금은 `KakaoOauthApiClient` 의 `/v1/user/logout` 만 부른다 | 탈퇴 후에도 카카오 "연결된 서비스" 에 남는다. 재가입 동의 화면이 다시 나오지 않는다 | unlink 추가를 요청한다. 앱 쪽 변경은 없다 |
+| Q14 | 신고 기록·백업의 보관 기간, 접속 IP 등 서버 접속 기록을 남기는가 (서버·운영 담당) | 개인정보처리방침 보관 기간 문구 | 확인 전에는 방침에 `[확인 필요]` 로 남긴다 |
+| Q15 | YouTube 플레이어 (WebView) 에서 Google 이 모으는 데이터를 App Privacy / Data safety 에 적는가 | 스토어 개인정보 답변 | **적지 않고 개인정보처리방침에만 적는다** (2026-12-01 결정). 플레이어는 사용자가 썸네일을 눌러야 열리고, 데이터가 우리 서버로 오지 않으며, SDK 를 넣은 것이 아니라 YouTube 웹 플레이어를 띄운 것이다. 심사에서 지적받으면 Usage Data (Third-party) 로 추가한다 |
 
 ---
 

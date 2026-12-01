@@ -39,7 +39,7 @@
 ## 5. 라이선스
 
 - ✅ Pretendard SIL OFL 1.1 원문 `assets/licenses/Pretendard-OFL.txt` 를 `bootstrap()` 에서 `LicenseRegistry` 에 등록 (`registerFontLicenses`, 테스트 `test/core/font_license_test.dart`).
-- ✅ 설정 화면 → "오픈소스 라이선스" (`showLicensePage`, 앱에만 있는 메뉴). 패키지 라이선스와 Pretendard 가 함께 나온다. 설정은 로그인해야 열린다.
+- ✅ 설정 화면 → "오픈소스 라이선스" (`showLicensePage`, 앱에만 있는 메뉴). 패키지 라이선스와 Pretendard 가 함께 나온다. 설정은 로그인해야 열리므로 인트로 Footer (개인정보 취급방침 아래) 에도 같은 링크를 두었다 (`showAppLicensePage`). 2026-12-01 S24+ 실기기에서 설정 쪽 화면과 Pretendard 항목을 확인했다.
 
 ## 6. 카카오 개발자 콘솔 (웹과 같은 앱)
 
@@ -111,7 +111,8 @@
 | 링크 미리보기 (OG 태그) | 아이템에 적힌 외부 사이트 | 링크가 있는 아이템을 보거나 리스트 작성 중 링크를 넣었을 때 | `lib/core/link_preview/link_preview_fetcher.dart` |
 
 - 이 접속에서 상대 사이트는 기기 IP·User-Agent 를 본다. 앱이 우리 쪽에 모으는 데이터는 아니라서 위 표에는 넣지 않았다.
-- 👤 YouTube 플레이어는 Google 코드가 WebView 안에서 돈다. Apple 은 "앱에 넣은 third-party 코드가 모으는 데이터" 도 신고하라고 한다. Usage Data / Identifiers 를 Google 몫으로 적을지, 개인정보처리방침의 "외부 서비스" 항목에만 적을지 정해야 한다. Play Data safety 도 같은 판단을 한다.
+- YouTube 플레이어 (Google 코드가 WebView 안에서 돈다) 는 App Privacy / Data safety 에 적지 않고 개인정보처리방침에만 적는다 (`docs/store/STORE_COPY.md` 개인정보처리방침 초안에 이미 있음). 이유와 심사에서 지적받을 때의 대응은 PLAN.md Q15.
+- 👤 서버 담당 확인: 탈퇴 시 프로필·배경 이미지 삭제 (Q12), 카카오 unlink (Q13), 신고·백업 보관 기간과 접속 기록 (Q14).
 
 ## 11. Sign in with Apple ⚠️ (§10-B4, Q11)
 
