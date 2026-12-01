@@ -41,6 +41,9 @@ abstract class UserType with _$UserType {
     required int followerCount,
     required bool isFollowed,
     required bool isOwner,
+
+    /// 내가 차단한 회원인가. 차단 API 가 없는 이전 서버는 주지 않는다.
+    @Default(false) bool isBlocked,
   }) = _UserType;
 
   factory UserType.fromJson(Map<String, dynamic> json) =>

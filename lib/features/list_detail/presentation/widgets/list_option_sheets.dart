@@ -12,6 +12,7 @@ import '../../../../core/share/share_service.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/typography.dart';
 import '../../../../core/widgets/toast.dart';
+import '../../../block/presentation/block_dialogs.dart';
 import '../../../report/data/report_api.dart';
 import '../../../report/presentation/report_sheet.dart';
 import 'save_image_dialog.dart';
@@ -138,7 +139,8 @@ Future<void> showShareSheet(
 }
 
 /// web `getBottomSheetOptionList.ts` type 'etc': 이미지로 저장, 이 타이틀로 리스트 생성,
-/// 남의 리스트면 신고하기 (비로그인은 누르면 로그인 sheet).
+/// 남의 리스트면 신고하기와 작성자 차단하기 (비로그인은 누르면 로그인 sheet).
+/// 차단은 web 에 없는 앱 기능이고, 차단하면 상세를 닫는다.
 /// 생성 화면 프리필은 web 과 같이 `category` 에 카테고리 한글 이름을 넘긴다 (`StepOne.tsx`).
 Future<void> showEtcSheet(
   BuildContext context, {
@@ -184,6 +186,20 @@ Future<void> showEtcSheet(
             targetType: ReportTargetType.list,
             targetId: listId,
           );
+        },
+      ),
+    if (me != list.ownerId)
+      SheetOption(
+        key: const Key('etc.block'),
+        title: l10n.block_blockOwner,
+        onTap: () async {
+          final blocked = await confirmBlock(
+            context,
+            userId: list.ownerId,
+            nickname: list.ownerNickname,
+          );
+          if (!blocked || !context.mounted) return;
+          context.canPop() ? context.pop() : context.go(AppRoutes.home);
         },
       ),
   ]);

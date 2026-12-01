@@ -102,6 +102,7 @@
 | `/notice/[noticeId]` | `NoticeDetailScreen` | `/notice/:noticeId` | notice(getNoticeDetail) | `flutter_markdown_plus` (웹 `@uiw/react-md-editor` 미리보기 대체) |
 | `/account` | `AccountScreen` | `/account` | auth(PATCH `/auth/kakao` 로그아웃) | 언어 토글 |
 | `/account/profile` | `ProfileEditScreen` | `/account/profile` | user(getUserOne, getDefaultProfileImages, getDefaultBackgroundImages, checkNicknamePolicy, checkNicknameDuplication, updateProfile) | `image_picker`, `flutter_image_compress` |
+| `/account/blocks` (앱 전용, web 없음) | `BlockedUsersScreen` | `/account/blocks` | block(getBlockedUsers, unblock) | |
 | `/account/withdraw` | `WithdrawScreen` | `/account/withdraw` | user(withdraw) | — |
 | (LoginModal) | `LoginSheet` | `/login` (dialog page) | auth, dev(`/login/local`, dev flavor 만) | — |
 

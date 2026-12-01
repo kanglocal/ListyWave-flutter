@@ -59,6 +59,13 @@ class AccountScreen extends ConsumerWidget {
                 title: l10n.account_profileSetting,
                 onTap: () => context.push(AppRoutes.accountProfile),
               ),
+              // web 에 없는 앱 전용 메뉴.
+              _Row(
+                key: const Key('account.blocks'),
+                icon: 'assets/icons/block.svg',
+                title: l10n.block_title,
+                onTap: () => context.push(AppRoutes.accountBlocks),
+              ),
             ],
           ),
           _Section(

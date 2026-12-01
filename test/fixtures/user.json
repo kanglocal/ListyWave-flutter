@@ -7,5 +7,6 @@
   "followingCount": 12,
   "followerCount": 10500,
   "isFollowed": false,
-  "isOwner": true
+  "isOwner": true,
+  "isBlocked": false
 }

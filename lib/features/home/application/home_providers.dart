@@ -21,11 +21,12 @@ final homeTabProvider = NotifierProvider<HomeTabNotifier, HomeTab>(
   HomeTabNotifier.new,
 );
 
-/// web QUERY_KEYS.getHomeRecommendedLists.
+/// web QUERY_KEYS.getHomeRecommendedLists. 로그인하면 backend 가 차단한 사람을 뺀다.
 final homeRecommendedListsProvider =
-    FutureProvider.autoDispose<List<HomeRecommendedListType>>(
-      (ref) => ref.watch(homeApiProvider).getHomeRecommendedLists(),
-    );
+    FutureProvider.autoDispose<List<HomeRecommendedListType>>((ref) {
+      ref.watch(currentUserIdProvider);
+      return ref.watch(homeApiProvider).getHomeRecommendedLists();
+    });
 
 /// web QUERY_KEYS.getRecommendedTopics.
 final recommendedTopicsProvider =
@@ -53,6 +54,13 @@ class RecentFeedNotifier
   RecentFeedNotifier(this.category);
 
   final String category;
+
+  /// 로그인하면 backend 가 차단한 사람의 리스트를 뺀다.
+  @override
+  Future<PageState<ListRecommendationType, String>> build() {
+    ref.watch(currentUserIdProvider);
+    return super.build();
+  }
 
   @override
   Future<CursorPage<ListRecommendationType, String>> fetchPage(

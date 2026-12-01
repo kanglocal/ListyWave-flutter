@@ -20,6 +20,13 @@ class SearchListsNotifier extends PaginatedNotifier<SearchListType, int> {
 
   final SearchListsQuery query;
 
+  /// 로그인하면 backend 가 차단한 사람의 리스트를 뺀다.
+  @override
+  Future<PageState<SearchListType, int>> build() {
+    ref.watch(currentUserIdProvider);
+    return super.build();
+  }
+
   @override
   Future<CursorPage<SearchListType, int>> fetchPage(int? cursor) async {
     final response = await ref

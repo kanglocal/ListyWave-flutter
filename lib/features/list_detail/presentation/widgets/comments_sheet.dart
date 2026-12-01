@@ -17,6 +17,7 @@ import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/infinite_scroll.dart';
 import '../../../../core/widgets/toast.dart';
 import '../../../../core/widgets/user_profile_image.dart';
+import '../../../block/presentation/block_dialogs.dart';
 import '../../../report/data/report_api.dart';
 import '../../../report/presentation/report_sheet.dart';
 import '../../application/list_detail_providers.dart';
@@ -561,6 +562,13 @@ class _CommentTileState extends State<CommentTile> {
                     targetId: c.id,
                   )
                 : null,
+            onBlock: me != null && !c.isDeleted && c.userId != me
+                ? () => confirmBlock(
+                    context,
+                    userId: c.userId,
+                    nickname: c.userNickname,
+                  )
+                : null,
           ),
           if (c.replies.isNotEmpty && !_repliesOpened)
             Padding(
@@ -613,6 +621,13 @@ class _CommentTileState extends State<CommentTile> {
                           targetId: reply.id,
                         )
                       : null,
+                  onBlock: me != null && reply.userId != me
+                      ? () => confirmBlock(
+                          context,
+                          userId: reply.userId,
+                          nickname: reply.userNickname,
+                        )
+                      : null,
                 ),
               ),
         ],
@@ -635,6 +650,7 @@ class _CommentBody extends StatelessWidget {
     this.onEdit,
     this.onDelete,
     this.onReport,
+    this.onBlock,
   });
 
   final String keyPrefix;
@@ -651,6 +667,7 @@ class _CommentBody extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
   final VoidCallback? onReport;
+  final VoidCallback? onBlock;
 
   @override
   Widget build(BuildContext context) {
@@ -702,7 +719,8 @@ class _CommentBody extends StatelessWidget {
               if (onReply != null ||
                   onEdit != null ||
                   onDelete != null ||
-                  onReport != null)
+                  onReport != null ||
+                  onBlock != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(0, 4, 0, 0),
                   child: Wrap(
@@ -722,6 +740,19 @@ class _CommentBody extends StatelessWidget {
                           onTap: onReport,
                           child: Text(
                             l10n.report_button,
+                            style: context.typo.labelSmall.copyWith(
+                              fontSize: 10,
+                              color: AppColors.gray2,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      if (onBlock != null)
+                        GestureDetector(
+                          key: Key('$keyPrefix.block'),
+                          onTap: onBlock,
+                          child: Text(
+                            l10n.block_button,
                             style: context.typo.labelSmall.copyWith(
                               fontSize: 10,
                               color: AppColors.gray2,

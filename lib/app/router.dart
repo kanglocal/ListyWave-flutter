@@ -11,6 +11,7 @@ import '../features/account/presentation/account_screen.dart';
 import '../features/account/presentation/profile_edit_screen.dart';
 import '../features/account/presentation/withdraw_screen.dart';
 import '../features/account/presentation/withdrawn_account_screen.dart';
+import '../features/block/presentation/blocked_users_screen.dart';
 import '../features/collection/presentation/collection_folder_screen.dart';
 import '../features/collection/presentation/collection_folders_screen.dart';
 import '../features/follow/presentation/followers_screen.dart';
@@ -54,6 +55,7 @@ abstract final class AppRoutes {
   static String noticeDetail(String noticeId) => '/notice/$noticeId';
   static const account = '/account';
   static const accountProfile = '/account/profile';
+  static const accountBlocks = '/account/blocks';
   static const accountWithdraw = '/account/withdraw';
   static const login = '/login';
 }
@@ -347,6 +349,10 @@ final List<RouteBase> appRoutes = [
       GoRoute(
         path: 'profile',
         builder: (context, state) => const ProfileEditScreen(),
+      ),
+      GoRoute(
+        path: 'blocks',
+        builder: (context, state) => const BlockedUsersScreen(),
       ),
       GoRoute(
         path: 'withdraw',

@@ -42,6 +42,7 @@ _UserType _$UserTypeFromJson(Map<String, dynamic> json) => _UserType(
   followerCount: (json['followerCount'] as num).toInt(),
   isFollowed: json['isFollowed'] as bool,
   isOwner: json['isOwner'] as bool,
+  isBlocked: json['isBlocked'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$UserTypeToJson(_UserType instance) => <String, dynamic>{
@@ -54,6 +55,7 @@ Map<String, dynamic> _$UserTypeToJson(_UserType instance) => <String, dynamic>{
   'followerCount': instance.followerCount,
   'isFollowed': instance.isFollowed,
   'isOwner': instance.isOwner,
+  'isBlocked': instance.isBlocked,
 };
 
 _DefaultImageType _$DefaultImageTypeFromJson(Map<String, dynamic> json) =>

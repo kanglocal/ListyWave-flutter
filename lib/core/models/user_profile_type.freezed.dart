@@ -553,7 +553,8 @@ as List<UserProfileType>,
 /// @nodoc
 mixin _$UserType {
 
- int get id; String? get backgroundImageUrl; String? get profileImageUrl; String get nickname; String? get description; int get followingCount; int get followerCount; bool get isFollowed; bool get isOwner;
+ int get id; String? get backgroundImageUrl; String? get profileImageUrl; String get nickname; String? get description; int get followingCount; int get followerCount; bool get isFollowed; bool get isOwner;/// 내가 차단한 회원인가. 차단 API 가 없는 이전 서버는 주지 않는다.
+ bool get isBlocked;
 /// Create a copy of UserType
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -566,16 +567,16 @@ $UserTypeCopyWith<UserType> get copyWith => _$UserTypeCopyWithImpl<UserType>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserType&&(identical(other.id, id) || other.id == id)&&(identical(other.backgroundImageUrl, backgroundImageUrl) || other.backgroundImageUrl == backgroundImageUrl)&&(identical(other.profileImageUrl, profileImageUrl) || other.profileImageUrl == profileImageUrl)&&(identical(other.nickname, nickname) || other.nickname == nickname)&&(identical(other.description, description) || other.description == description)&&(identical(other.followingCount, followingCount) || other.followingCount == followingCount)&&(identical(other.followerCount, followerCount) || other.followerCount == followerCount)&&(identical(other.isFollowed, isFollowed) || other.isFollowed == isFollowed)&&(identical(other.isOwner, isOwner) || other.isOwner == isOwner));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserType&&(identical(other.id, id) || other.id == id)&&(identical(other.backgroundImageUrl, backgroundImageUrl) || other.backgroundImageUrl == backgroundImageUrl)&&(identical(other.profileImageUrl, profileImageUrl) || other.profileImageUrl == profileImageUrl)&&(identical(other.nickname, nickname) || other.nickname == nickname)&&(identical(other.description, description) || other.description == description)&&(identical(other.followingCount, followingCount) || other.followingCount == followingCount)&&(identical(other.followerCount, followerCount) || other.followerCount == followerCount)&&(identical(other.isFollowed, isFollowed) || other.isFollowed == isFollowed)&&(identical(other.isOwner, isOwner) || other.isOwner == isOwner)&&(identical(other.isBlocked, isBlocked) || other.isBlocked == isBlocked));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,backgroundImageUrl,profileImageUrl,nickname,description,followingCount,followerCount,isFollowed,isOwner);
+int get hashCode => Object.hash(runtimeType,id,backgroundImageUrl,profileImageUrl,nickname,description,followingCount,followerCount,isFollowed,isOwner,isBlocked);
 
 @override
 String toString() {
-  return 'UserType(id: $id, backgroundImageUrl: $backgroundImageUrl, profileImageUrl: $profileImageUrl, nickname: $nickname, description: $description, followingCount: $followingCount, followerCount: $followerCount, isFollowed: $isFollowed, isOwner: $isOwner)';
+  return 'UserType(id: $id, backgroundImageUrl: $backgroundImageUrl, profileImageUrl: $profileImageUrl, nickname: $nickname, description: $description, followingCount: $followingCount, followerCount: $followerCount, isFollowed: $isFollowed, isOwner: $isOwner, isBlocked: $isBlocked)';
 }
 
 
@@ -586,7 +587,7 @@ abstract mixin class $UserTypeCopyWith<$Res>  {
   factory $UserTypeCopyWith(UserType value, $Res Function(UserType) _then) = _$UserTypeCopyWithImpl;
 @useResult
 $Res call({
- int id, String? backgroundImageUrl, String? profileImageUrl, String nickname, String? description, int followingCount, int followerCount, bool isFollowed, bool isOwner
+ int id, String? backgroundImageUrl, String? profileImageUrl, String nickname, String? description, int followingCount, int followerCount, bool isFollowed, bool isOwner, bool isBlocked
 });
 
 
@@ -603,7 +604,7 @@ class _$UserTypeCopyWithImpl<$Res>
 
 /// Create a copy of UserType
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? backgroundImageUrl = freezed,Object? profileImageUrl = freezed,Object? nickname = null,Object? description = freezed,Object? followingCount = null,Object? followerCount = null,Object? isFollowed = null,Object? isOwner = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? backgroundImageUrl = freezed,Object? profileImageUrl = freezed,Object? nickname = null,Object? description = freezed,Object? followingCount = null,Object? followerCount = null,Object? isFollowed = null,Object? isOwner = null,Object? isBlocked = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,backgroundImageUrl: freezed == backgroundImageUrl ? _self.backgroundImageUrl : backgroundImageUrl // ignore: cast_nullable_to_non_nullable
@@ -614,6 +615,7 @@ as String?,followingCount: null == followingCount ? _self.followingCount : follo
 as int,followerCount: null == followerCount ? _self.followerCount : followerCount // ignore: cast_nullable_to_non_nullable
 as int,isFollowed: null == isFollowed ? _self.isFollowed : isFollowed // ignore: cast_nullable_to_non_nullable
 as bool,isOwner: null == isOwner ? _self.isOwner : isOwner // ignore: cast_nullable_to_non_nullable
+as bool,isBlocked: null == isBlocked ? _self.isBlocked : isBlocked // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -699,10 +701,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String? backgroundImageUrl,  String? profileImageUrl,  String nickname,  String? description,  int followingCount,  int followerCount,  bool isFollowed,  bool isOwner)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String? backgroundImageUrl,  String? profileImageUrl,  String nickname,  String? description,  int followingCount,  int followerCount,  bool isFollowed,  bool isOwner,  bool isBlocked)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserType() when $default != null:
-return $default(_that.id,_that.backgroundImageUrl,_that.profileImageUrl,_that.nickname,_that.description,_that.followingCount,_that.followerCount,_that.isFollowed,_that.isOwner);case _:
+return $default(_that.id,_that.backgroundImageUrl,_that.profileImageUrl,_that.nickname,_that.description,_that.followingCount,_that.followerCount,_that.isFollowed,_that.isOwner,_that.isBlocked);case _:
   return orElse();
 
 }
@@ -720,10 +722,10 @@ return $default(_that.id,_that.backgroundImageUrl,_that.profileImageUrl,_that.ni
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String? backgroundImageUrl,  String? profileImageUrl,  String nickname,  String? description,  int followingCount,  int followerCount,  bool isFollowed,  bool isOwner)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String? backgroundImageUrl,  String? profileImageUrl,  String nickname,  String? description,  int followingCount,  int followerCount,  bool isFollowed,  bool isOwner,  bool isBlocked)  $default,) {final _that = this;
 switch (_that) {
 case _UserType():
-return $default(_that.id,_that.backgroundImageUrl,_that.profileImageUrl,_that.nickname,_that.description,_that.followingCount,_that.followerCount,_that.isFollowed,_that.isOwner);case _:
+return $default(_that.id,_that.backgroundImageUrl,_that.profileImageUrl,_that.nickname,_that.description,_that.followingCount,_that.followerCount,_that.isFollowed,_that.isOwner,_that.isBlocked);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -740,10 +742,10 @@ return $default(_that.id,_that.backgroundImageUrl,_that.profileImageUrl,_that.ni
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String? backgroundImageUrl,  String? profileImageUrl,  String nickname,  String? description,  int followingCount,  int followerCount,  bool isFollowed,  bool isOwner)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String? backgroundImageUrl,  String? profileImageUrl,  String nickname,  String? description,  int followingCount,  int followerCount,  bool isFollowed,  bool isOwner,  bool isBlocked)?  $default,) {final _that = this;
 switch (_that) {
 case _UserType() when $default != null:
-return $default(_that.id,_that.backgroundImageUrl,_that.profileImageUrl,_that.nickname,_that.description,_that.followingCount,_that.followerCount,_that.isFollowed,_that.isOwner);case _:
+return $default(_that.id,_that.backgroundImageUrl,_that.profileImageUrl,_that.nickname,_that.description,_that.followingCount,_that.followerCount,_that.isFollowed,_that.isOwner,_that.isBlocked);case _:
   return null;
 
 }
@@ -755,7 +757,7 @@ return $default(_that.id,_that.backgroundImageUrl,_that.profileImageUrl,_that.ni
 @JsonSerializable()
 
 class _UserType implements UserType {
-  const _UserType({required this.id, required this.backgroundImageUrl, required this.profileImageUrl, required this.nickname, required this.description, required this.followingCount, required this.followerCount, required this.isFollowed, required this.isOwner});
+  const _UserType({required this.id, required this.backgroundImageUrl, required this.profileImageUrl, required this.nickname, required this.description, required this.followingCount, required this.followerCount, required this.isFollowed, required this.isOwner, this.isBlocked = false});
   factory _UserType.fromJson(Map<String, dynamic> json) => _$UserTypeFromJson(json);
 
 @override final  int id;
@@ -767,6 +769,8 @@ class _UserType implements UserType {
 @override final  int followerCount;
 @override final  bool isFollowed;
 @override final  bool isOwner;
+/// 내가 차단한 회원인가. 차단 API 가 없는 이전 서버는 주지 않는다.
+@override@JsonKey() final  bool isBlocked;
 
 /// Create a copy of UserType
 /// with the given fields replaced by the non-null parameter values.
@@ -781,16 +785,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserType&&(identical(other.id, id) || other.id == id)&&(identical(other.backgroundImageUrl, backgroundImageUrl) || other.backgroundImageUrl == backgroundImageUrl)&&(identical(other.profileImageUrl, profileImageUrl) || other.profileImageUrl == profileImageUrl)&&(identical(other.nickname, nickname) || other.nickname == nickname)&&(identical(other.description, description) || other.description == description)&&(identical(other.followingCount, followingCount) || other.followingCount == followingCount)&&(identical(other.followerCount, followerCount) || other.followerCount == followerCount)&&(identical(other.isFollowed, isFollowed) || other.isFollowed == isFollowed)&&(identical(other.isOwner, isOwner) || other.isOwner == isOwner));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserType&&(identical(other.id, id) || other.id == id)&&(identical(other.backgroundImageUrl, backgroundImageUrl) || other.backgroundImageUrl == backgroundImageUrl)&&(identical(other.profileImageUrl, profileImageUrl) || other.profileImageUrl == profileImageUrl)&&(identical(other.nickname, nickname) || other.nickname == nickname)&&(identical(other.description, description) || other.description == description)&&(identical(other.followingCount, followingCount) || other.followingCount == followingCount)&&(identical(other.followerCount, followerCount) || other.followerCount == followerCount)&&(identical(other.isFollowed, isFollowed) || other.isFollowed == isFollowed)&&(identical(other.isOwner, isOwner) || other.isOwner == isOwner)&&(identical(other.isBlocked, isBlocked) || other.isBlocked == isBlocked));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,backgroundImageUrl,profileImageUrl,nickname,description,followingCount,followerCount,isFollowed,isOwner);
+int get hashCode => Object.hash(runtimeType,id,backgroundImageUrl,profileImageUrl,nickname,description,followingCount,followerCount,isFollowed,isOwner,isBlocked);
 
 @override
 String toString() {
-  return 'UserType(id: $id, backgroundImageUrl: $backgroundImageUrl, profileImageUrl: $profileImageUrl, nickname: $nickname, description: $description, followingCount: $followingCount, followerCount: $followerCount, isFollowed: $isFollowed, isOwner: $isOwner)';
+  return 'UserType(id: $id, backgroundImageUrl: $backgroundImageUrl, profileImageUrl: $profileImageUrl, nickname: $nickname, description: $description, followingCount: $followingCount, followerCount: $followerCount, isFollowed: $isFollowed, isOwner: $isOwner, isBlocked: $isBlocked)';
 }
 
 
@@ -801,7 +805,7 @@ abstract mixin class _$UserTypeCopyWith<$Res> implements $UserTypeCopyWith<$Res>
   factory _$UserTypeCopyWith(_UserType value, $Res Function(_UserType) _then) = __$UserTypeCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String? backgroundImageUrl, String? profileImageUrl, String nickname, String? description, int followingCount, int followerCount, bool isFollowed, bool isOwner
+ int id, String? backgroundImageUrl, String? profileImageUrl, String nickname, String? description, int followingCount, int followerCount, bool isFollowed, bool isOwner, bool isBlocked
 });
 
 
@@ -818,7 +822,7 @@ class __$UserTypeCopyWithImpl<$Res>
 
 /// Create a copy of UserType
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? backgroundImageUrl = freezed,Object? profileImageUrl = freezed,Object? nickname = null,Object? description = freezed,Object? followingCount = null,Object? followerCount = null,Object? isFollowed = null,Object? isOwner = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? backgroundImageUrl = freezed,Object? profileImageUrl = freezed,Object? nickname = null,Object? description = freezed,Object? followingCount = null,Object? followerCount = null,Object? isFollowed = null,Object? isOwner = null,Object? isBlocked = null,}) {
   return _then(_UserType(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,backgroundImageUrl: freezed == backgroundImageUrl ? _self.backgroundImageUrl : backgroundImageUrl // ignore: cast_nullable_to_non_nullable
@@ -829,6 +833,7 @@ as String?,followingCount: null == followingCount ? _self.followingCount : follo
 as int,followerCount: null == followerCount ? _self.followerCount : followerCount // ignore: cast_nullable_to_non_nullable
 as int,isFollowed: null == isFollowed ? _self.isFollowed : isFollowed // ignore: cast_nullable_to_non_nullable
 as bool,isOwner: null == isOwner ? _self.isOwner : isOwner // ignore: cast_nullable_to_non_nullable
+as bool,isBlocked: null == isBlocked ? _self.isBlocked : isBlocked // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

@@ -139,6 +139,13 @@ class CommentsNotifier extends PaginatedNotifier<CommentType, int> {
 
   final int listId;
 
+  /// 로그인하면 backend 가 차단한 사람의 댓글과 답글을 뺀다.
+  @override
+  Future<PageState<CommentType, int>> build() {
+    ref.watch(currentUserIdProvider);
+    return super.build();
+  }
+
   @override
   Future<CursorPage<CommentType, int>> fetchPage(int? cursor) async {
     final response = await ref

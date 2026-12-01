@@ -469,5 +469,18 @@
   "toast_reportOwnContent": "You can't report your own post.",
   "toast_reportNotFound": "This post has already been deleted.",
   "toast_reportFailed": "Failed to report. Please try again later.",
-  "toast_suspendedUser": "This account has been suspended. Please contact support."
+  "toast_suspendedUser": "This account has been suspended. Please contact support.",
+  "block_title": "Blocked users",
+  "block_button": "Block",
+  "block_unblock": "Unblock",
+  "block_blockOwner": "Block the author",
+  "block_confirm": "Block {nickname}?",
+  "block_confirmDescription": "You won't see this user's lists, comments or notifications, and you'll stop following each other. You can unblock them anytime in settings.",
+  "block_empty": "You haven't blocked anyone.",
+  "block_profileMessage": "You blocked this user.",
+  "user_more": "More",
+  "toast_blocked": "User blocked.",
+  "toast_blockFailed": "Failed to block. Please try again later.",
+  "toast_unblocked": "User unblocked.",
+  "toast_unblockFailed": "Failed to unblock. Please try again later."
 }

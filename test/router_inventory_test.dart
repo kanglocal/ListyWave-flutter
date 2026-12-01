@@ -6,6 +6,7 @@ import 'package:listywave_app/features/account/presentation/account_screen.dart'
 import 'package:listywave_app/features/account/presentation/profile_edit_screen.dart';
 import 'package:listywave_app/features/account/presentation/withdraw_screen.dart';
 import 'package:listywave_app/features/account/presentation/withdrawn_account_screen.dart';
+import 'package:listywave_app/features/block/presentation/blocked_users_screen.dart';
 import 'package:listywave_app/features/collection/presentation/collection_folder_screen.dart';
 import 'package:listywave_app/features/collection/presentation/collection_folders_screen.dart';
 import 'package:listywave_app/features/follow/presentation/followers_screen.dart';
@@ -49,6 +50,7 @@ const planPaths = <String>{
   '/notice/:noticeId',
   '/account',
   '/account/profile',
+  '/account/blocks',
   '/account/withdraw',
   '/login',
 };
@@ -77,6 +79,7 @@ const navigationCases = <String, Type>{
   '/notice/9': NoticeDetailScreen,
   '/account': AccountScreen,
   '/account/profile': ProfileEditScreen,
+  '/account/blocks': BlockedUsersScreen,
   '/account/withdraw': WithdrawScreen,
   '/login': LoginSheet,
 };

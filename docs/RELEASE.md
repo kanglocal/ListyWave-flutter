@@ -70,7 +70,9 @@
 - ✅ 계정 삭제: 앱 안 계정 화면 → 회원 탈퇴 (`DELETE /withdraw`, `lib/features/account/presentation/withdraw_screen.dart`). Apple 5.1.1(v) 충족.
 - 👤 Play Console 데이터 보안 → "계정 삭제 URL": `https://listywave.vercel.app/account/withdraw` (웹 탈퇴 화면. 로그인이 필요하다는 점과 삭제되는 데이터를 개인정보처리방침에 적는다). 도메인이 바뀌면 URL 도 바꾼다.
 - ✅ 신고: 리스트 더보기 → "리스트 신고하기", 댓글·답글 → "신고" (`POST /reports`, `lib/features/report/`). 이용 정지 계정은 403 `SUSPENDED_USER` 로 안내한다 (`lib/core/network/suspended_user_interceptor.dart`). 운영자 처리는 웹 관리자 화면에서 한다.
-- 👤 사용자 생성 콘텐츠 (Apple 1.2, Play UGC 정책): 신고·차단 수단과 문의처가 필요하다. 신고는 있지만 **사용자 차단 기능은 없다** (서버에도 차단 API 가 없다). 심사 질문을 받으면 신고 기능 + 운영자 정지 처리 + 문의 메일 `listywave8@gmail.com` 으로 답한다. 차단까지 요구되면 서버 작업이 필요하다.
+- 👤 사용자 생성 콘텐츠 (Apple 1.2, Play UGC 정책): 신고·차단 수단과 문의처가 필요하다. 신고 (위), 차단 (아래), 운영자 정지 처리, 문의 메일 `listywave8@gmail.com` 이 있다.
+- ✅ 사용자 차단 (앱 전용, web 에는 없음): 프로필 더보기, 리스트 더보기 → "작성자 차단하기", 댓글·답글 → "차단". 설정 → "차단한 사용자" 에서 해제한다 (`lib/features/block/`). 홈·검색·프로필 목록·댓글·알림에서 서버가 숨기고, 서로의 팔로우를 끊고, 팔로우·댓글·답글을 막는다. 리스트 주소를 직접 열거나 내 콜렉션에 담아 둔 리스트는 그대로 보인다.
+- ⚠️ 👤 차단은 **서버 `feat/user-block` 브랜치가 배포되어야** 동작한다 (아직 `dev` 에 없다). 배포 전 서버에서는 차단이 "차단에 실패했어요" 로 끝난다. 앱 제출 전에 서버를 먼저 배포한다. 새 테이블 `user_block` 은 `SPRING_JPA_HIBERNATE_DDL_AUTO=update` 면 자동으로 생긴다.
 
 ## 10. App Privacy (App Store) / Data safety (Play) 답변 초안
 

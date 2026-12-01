@@ -2004,5 +2004,62 @@
   "toast_suspendedUser": "이용이 정지된 계정이에요. 문의는 고객센터로 부탁드려요.",
   "@toast_suspendedUser": {
     "description": "web toastMessage suspendedUser"
+  },
+  "block_title": "차단한 사용자",
+  "@block_title": {
+    "description": "앱 전용 (차단)"
+  },
+  "block_button": "차단",
+  "@block_button": {
+    "description": "앱 전용 (차단)"
+  },
+  "block_unblock": "차단 해제",
+  "@block_unblock": {
+    "description": "앱 전용 (차단)"
+  },
+  "block_blockOwner": "작성자 차단하기",
+  "@block_blockOwner": {
+    "description": "앱 전용 (차단)"
+  },
+  "block_confirm": "{nickname}님을 차단할까요?",
+  "@block_confirm": {
+    "description": "앱 전용 (차단)",
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "block_confirmDescription": "이 사용자의 리스트, 댓글, 알림이 보이지 않고 서로의 팔로우가 끊겨요. 설정에서 언제든 해제할 수 있어요.",
+  "@block_confirmDescription": {
+    "description": "앱 전용 (차단)"
+  },
+  "block_empty": "차단한 사용자가 없어요.",
+  "@block_empty": {
+    "description": "앱 전용 (차단)"
+  },
+  "block_profileMessage": "차단한 사용자예요.",
+  "@block_profileMessage": {
+    "description": "앱 전용 (차단)"
+  },
+  "user_more": "더보기",
+  "@user_more": {
+    "description": "앱 전용 (차단)"
+  },
+  "toast_blocked": "차단했어요.",
+  "@toast_blocked": {
+    "description": "앱 전용 (차단)"
+  },
+  "toast_blockFailed": "차단에 실패했어요. 잠시 후 다시 시도해 주세요.",
+  "@toast_blockFailed": {
+    "description": "앱 전용 (차단)"
+  },
+  "toast_unblocked": "차단을 해제했어요.",
+  "@toast_unblocked": {
+    "description": "앱 전용 (차단)"
+  },
+  "toast_unblockFailed": "차단 해제에 실패했어요. 잠시 후 다시 시도해 주세요.",
+  "@toast_unblockFailed": {
+    "description": "앱 전용 (차단)"
   }
 }

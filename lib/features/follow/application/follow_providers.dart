@@ -62,6 +62,11 @@ class FollowController extends Notifier<Map<int, bool>> {
     return const {};
   }
 
+  /// 이 앱에서 바꾼 값을 버리고 서버 값을 쓴다 (차단하면 서버가 팔로우를 끊는다).
+  void forget(int userId) {
+    if (state.containsKey(userId)) state = {...state}..remove(userId);
+  }
+
   /// [current] 의 반대로 바꾼다. 같은 사용자에 대한 요청이 진행 중이면 무시한다.
   Future<void> toggle(int userId, {required bool current}) async {
     if (!_pending.add(userId)) return;

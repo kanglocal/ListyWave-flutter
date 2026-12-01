@@ -22,8 +22,10 @@ import '../../../core/widgets/floating_buttons.dart';
 import '../../../core/widgets/infinite_scroll.dart';
 import '../../../core/widgets/no_data.dart';
 import '../../../core/widgets/user_profile_image.dart';
+import '../../block/presentation/block_dialogs.dart';
 import '../../follow/application/follow_providers.dart';
 import '../../follow/presentation/widgets/follow_button.dart';
+import '../../list_detail/presentation/widgets/list_option_sheets.dart';
 import '../application/user_providers.dart';
 import '../data/user_api.dart';
 import 'widgets/list_card.dart';
@@ -234,6 +236,17 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
         ),
       ];
     }
+    if (owner.isBlocked) {
+      return [
+        SliverToBoxAdapter(
+          child: NoDataView(
+            message: l10n.block_profileMessage,
+            buttonLabel: l10n.block_unblock,
+            onButtonPressed: () => unblockUser(context, userId: userId),
+          ),
+        ),
+      ];
+    }
     // web: 주인이 아니면 공개 리스트만 보인다.
     final visible = owner.isOwner
         ? page.items
@@ -334,6 +347,25 @@ class _ProfileHeader extends ConsumerWidget {
   final int userId;
   final UserType? user;
 
+  void _showMore(BuildContext context, UserType user) {
+    final l10n = AppLocalizations.of(context);
+    showOptionSheet(context, [
+      if (user.isBlocked)
+        SheetOption(
+          key: const Key('userProfile.unblock'),
+          title: l10n.block_unblock,
+          onTap: () => unblockUser(context, userId: userId),
+        )
+      else
+        SheetOption(
+          key: const Key('userProfile.block'),
+          title: l10n.block_button,
+          onTap: () =>
+              confirmBlock(context, userId: userId, nickname: user.nickname),
+        ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -379,18 +411,33 @@ class _ProfileHeader extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                 child: Align(
-                  alignment: u?.isOwner ?? false
-                      ? Alignment.topRight
-                      : Alignment.topLeft,
-                  child: u?.isOwner ?? false
-                      ? IconButton(
+                  alignment: Alignment.topCenter,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (!(u?.isOwner ?? false) &&
+                          Navigator.of(context).canPop())
+                        const ListyBackButton(),
+                      const Spacer(),
+                      if (u != null && u.isOwner)
+                        IconButton(
                           tooltip: l10n.user_goToMypage,
                           onPressed: () => context.push(AppRoutes.account),
                           icon: SvgPicture.asset('assets/icons/setting.svg'),
                         )
-                      : (Navigator.of(context).canPop()
-                            ? const ListyBackButton()
-                            : const SizedBox.shrink()),
+                      else if (u != null)
+                        // web 에 없는 앱 전용 메뉴: 차단, 차단 해제.
+                        IconButton(
+                          key: const Key('userProfile.more'),
+                          tooltip: l10n.user_more,
+                          onPressed: () => _showMore(context, u),
+                          icon: const Icon(
+                            Icons.more_vert,
+                            color: AppColors.black,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -452,7 +499,7 @@ class _ProfileHeader extends ConsumerWidget {
                                   style: textStyle,
                                 ),
                               ),
-                              if (u != null && !u.isOwner)
+                              if (u != null && !u.isOwner && !u.isBlocked)
                                 FollowButton(
                                   userId: userId,
                                   isFollowed: u.isFollowed,
