@@ -111,7 +111,7 @@
 | 링크 미리보기 (OG 태그) | 아이템에 적힌 외부 사이트 | 링크가 있는 아이템을 보거나 리스트 작성 중 링크를 넣었을 때 | `lib/core/link_preview/link_preview_fetcher.dart` |
 
 - 이 접속에서 상대 사이트는 기기 IP·User-Agent 를 본다. 앱이 우리 쪽에 모으는 데이터는 아니라서 위 표에는 넣지 않았다.
-- YouTube 플레이어 (Google 코드가 WebView 안에서 돈다) 는 App Privacy / Data safety 에 적지 않고 개인정보처리방침에만 적는다 (`docs/store/STORE_COPY.md` 개인정보처리방침 초안에 이미 있음). 이유와 심사에서 지적받을 때의 대응은 PLAN.md Q15.
+- 👤 YouTube 플레이어 (Google 코드가 WebView 안에서 돈다) 는 보수적으로 App Privacy / Data safety 에 신고한다. 출발점은 Usage Data (Product Interaction) 와 Identifiers 이고, 정확한 유형과 Tracking 여부는 제출 전에 확정한다 (PLAN.md Q15). 위 "수집 안 함", "추적 없음", "기기 ID 수집 없음" 은 YouTube 를 뺀 앱 자체 기준이다.
 - ✅ 탈퇴 시 프로필·배경 이미지 삭제 (Q12), 카카오 unlink (Q13) 를 back dev 에 넣었다. 👤 서버 배포, 서버 `.env` 에 `OAUTH_KAKAO_ADMINKEY` 추가. 보관 기간·접속 기록은 Q14 대로 방침에 적었다.
 
 ## 11. Sign in with Apple ⚠️ (§10-B4, Q11)
