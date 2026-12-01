@@ -678,7 +678,7 @@ flutter test --coverage
 - [ ] **권한 문구**: `NSPhotoLibraryUsageDescription` (이미지 선택), `NSPhotoLibraryAddUsageDescription` (리스트 이미지 저장), `NSCameraUsageDescription` (카메라 촬영을 허용할 경우). Android 13+ 는 photo picker 를 써서 권한을 최소화한다
 - [ ] **개인정보처리방침 URL** (양 스토어 필수): 웹에 페이지가 없다면 새로 만든다. 카카오 이메일 수집(`account_email`, `DEPLOY.md` §3)을 명시한다
 - [ ] **계정 삭제**: 앱 안의 탈퇴(`DELETE /withdraw`)로 Apple 5.1.1(v) 와 Google 계정 삭제 정책을 충족한다. Play Console 에 웹 삭제 안내 URL 도 등록한다
-- [ ] **Sign in with Apple** (§10-B4): 카카오 로그인만 있으므로 App Store Guideline 4.8 대상이다 → **iOS 출시 차단 리스크**다. M5 전에 서버 담당과 B4 채택 여부를 확정한다. 채택하면 앱 쪽 작업(`sign_in_with_apple` 패키지, Capability 추가)을 M5 에 추가한다
+- [x] **Sign in with Apple** (§10-B4): 도입했다 (Q11). 앱 버튼·entitlement 와 서버 `POST /auth/apple` 이 있다. 남은 키 등록·DB 변경·실기기 확인은 RELEASE.md §11
 - [ ] **App Privacy / Data safety** 설문: 이메일, 사용자 ID, 사용자 콘텐츠(리스트/이미지/댓글)
 - [ ] **서명**: Android upload keystore (git 제외), Play App Signing. iOS 배포 인증서와 프로비저닝 (dev/prod 번들 각각)
 - [ ] **아이콘 / 스플래시 / 스크린샷** (웹 `public/icons/pwa` 에서 원본 확보)
