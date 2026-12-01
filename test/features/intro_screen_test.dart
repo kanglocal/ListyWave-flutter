@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:listywave_app/app/router.dart';
+import 'package:listywave_app/core/auth/current_user.dart';
 
 import '../helpers/pump_app.dart';
 import '../helpers/read_api_mocks.dart';
@@ -56,5 +58,49 @@ void main() {
       EnginePhase.sendSemanticsUpdate,
       const Duration(minutes: 5),
     );
+  });
+
+  testWidgets('인트로 Footer: 로그인하지 않아도 개인정보 취급방침 아래 링크로 오픈소스 라이선스를 연다', (
+    tester,
+  ) async {
+    LicenseRegistry.reset();
+    addTearDown(LicenseRegistry.reset);
+    LicenseRegistry.addLicense(
+      () => Stream.value(
+        const LicenseEntryWithLineBreaks(['Pretendard'], 'SIL OFL 1.1'),
+      ),
+    );
+    final container = await pumpApp(
+      tester,
+      beforePump: (c) => mockReadApis(ApiMock(c)),
+    );
+    expect(container.read(currentUserIdProvider), isNull);
+    container.read(routerProvider).go(AppRoutes.intro);
+    await settle(tester);
+
+    final link = find.byKey(const Key('intro.licenses'));
+    await tester.scrollUntilVisible(
+      link,
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('intro.scroll')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 500),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(minutes: 5),
+    );
+    expect(
+      tester.getCenter(link).dy,
+      greaterThan(tester.getCenter(find.text('개인정보 취급방침')).dy),
+    );
+
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.byType(LicensePage), findsOneWidget);
+    expect(find.text('ListyWave'), findsOneWidget);
+    expect(find.text('Pretendard'), findsOneWidget);
   });
 }

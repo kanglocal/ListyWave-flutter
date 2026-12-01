@@ -11,6 +11,7 @@ import '../../../core/auth/current_user.dart';
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
+import '../../../core/widgets/app_license_page.dart';
 import '../../../core/widgets/link_preview.dart';
 
 /// web `/intro` (Section1~7 + Footer). framer-motion 은 flutter_animate 로 옮겼다 (PLAN §6).
@@ -1377,6 +1378,13 @@ class _Footer extends ConsumerWidget {
           GestureDetector(
             onTap: () => openExternalUrl(IntroScreen.privacyUrl),
             child: Text(l10n.intro_privacy, style: labelStyle),
+          ),
+          const SizedBox(height: 16),
+          // 앱 전용 (web 에 없음): 로그인하지 않아도 라이선스를 볼 수 있게 한다.
+          GestureDetector(
+            key: const Key('intro.licenses'),
+            onTap: () => showAppLicensePage(context),
+            child: Text(l10n.account_openSourceLicenses, style: labelStyle),
           ),
           const SizedBox(height: 16),
           Text('에잇(Eight)', style: labelStyle),

@@ -10,6 +10,7 @@ import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
+import '../../../core/widgets/app_license_page.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/listy_header.dart';
 import '../../../core/widgets/segmented_control.dart';
@@ -108,11 +109,7 @@ class AccountScreen extends ConsumerWidget {
                 key: const Key('account.licenses'),
                 icon: 'assets/icons/file_text.svg',
                 title: l10n.account_openSourceLicenses,
-                onTap: () => showLicensePage(
-                  context: context,
-                  applicationName: 'ListyWave',
-                  useRootNavigator: true,
-                ),
+                onTap: () => showAppLicensePage(context),
               ),
             ],
           ),
