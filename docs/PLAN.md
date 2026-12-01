@@ -654,7 +654,7 @@ flutter test --coverage
 | Q8 | 히스토리 그래프 축과 표시 규칙 (Google Charts 옵션의 세부: 순위 축 반전 여부) | 웹과 시각적으로 같게 할지 | 웹 `HistoryGraph.tsx` 옵션을 그대로 옮긴다. 1위가 위에 오도록 y 축을 반전한다 |
 | Q9 | iOS 최소 버전 / Android minSdk | 패키지 호환성 | iOS 13+, Android minSdk 23 (flutter_secure_storage, webview_flutter 요구치 이상) |
 | Q10 | 태블릿 지원 | 레이아웃 | 폰 우선. 태블릿은 가운데 정렬 maxWidth 600 으로 대응한다 |
-| Q11 | iOS 심사 대응: Sign in with Apple (B4) 을 도입하는가 | 카카오 단독 로그인은 Guideline 4.8 반려 위험이 있다 | 도입을 권장한다. 서버 B4 가 불가하면 Android 를 먼저 출시하고 iOS 는 보류한다 |
+| Q11 | iOS 심사 대응: Sign in with Apple (B4) 을 도입하는가 | 카카오 단독 로그인은 Guideline 4.8 반려 위험이 있다 | **결정 (2026-12-01): 도입한다.** 앱과 서버 (`POST /auth/apple`) 를 만들었다. 키 등록·DB 변경·실기기 확인이 남았다 (RELEASE.md §11) |
 | Q12 | 탈퇴 후 30일 완전 삭제 때 프로필·배경 이미지 파일도 지우는가 | 개인정보처리방침 "탈퇴 시 삭제" 문구와 스토어 계정 삭제 요건 | **해결 (2026-12-01, back dev)**: `ImageService.deleteAllOfUserImages` 가 `{profile}/user_profile/{id}/`, `user_background/{id}/` 를 비운다. 기본 이미지 (`basic/`) 는 남는다. 서버 배포 후 적용 |
 | Q13 | 탈퇴 때 카카오 연결 끊기 (`/v1/user/unlink`) 를 하는가 | 탈퇴 후에도 카카오 "연결된 서비스" 에 남는다 | **해결 (2026-12-01, back dev)**: 로그아웃 대신 unlink 를 부르고 실패해도 탈퇴는 진행한다. 예전 코드는 저장된 카카오 토큰이 만료되면 탈퇴가 500 으로 롤백됐다 (테스트로 확인). 👤 서버 `.env` 에 `OAUTH_KAKAO_ADMINKEY` (카카오 콘솔 > 앱 키 > Admin 키) 를 넣으면 토큰 만료와 상관없이 끊는다 |
 | Q14 | 신고 기록·백업의 보관 기간, 접속 IP 기록 | 개인정보처리방침 보관 기간 문구 | **확인 (2026-12-01)**: DB 백업은 매일 04:00, 최근 14개 보관 (`deploy/backup-db.sh`). 저장소 설정에는 접속 로그 (Caddy `log`) 가 없다. 실서버 설정, Caddy 오류 로그의 IP, 호스팅 업체 기록은 확인하지 못했다 👤. `BACKUP_KEEP` 도 실서버 값 확인 👤. 신고는 신고자 완전 삭제 때 지운다. 신고 기록의 법정 보관 의무는 👤 운영자 판단 |

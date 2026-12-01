@@ -2061,5 +2061,9 @@
   "toast_unblockFailed": "차단 해제에 실패했어요. 잠시 후 다시 시도해 주세요.",
   "@toast_unblockFailed": {
     "description": "앱 전용 (차단)"
+  },
+  "login_apple": "Apple로 로그인",
+  "@login_apple": {
+    "description": "앱 전용 Sign in with Apple 버튼 (Apple 디자인 가이드 문구)"
   }
 }

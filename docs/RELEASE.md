@@ -117,12 +117,15 @@
 - 👤 YouTube 플레이어 (Google 코드가 WebView 안에서 돈다) 는 보수적으로 App Privacy / Data safety 에 신고한다. 출발점은 Usage Data (Product Interaction) 와 Identifiers 이고, 정확한 유형과 Tracking 여부는 제출 전에 확정한다 (PLAN.md Q15). 위 "수집 안 함", "추적 없음", "기기 ID 수집 없음" 은 YouTube 를 뺀 앱 자체 기준이다.
 - ✅ 탈퇴 시 프로필·배경 이미지 삭제 (Q12), 카카오 unlink (Q13) 를 back dev 에 넣었다. 👤 서버 배포, 서버 `.env` 에 `OAUTH_KAKAO_ADMINKEY` 추가. 보관 기간·접속 기록은 Q14 대로 방침에 적었다.
 
-## 11. Sign in with Apple ⚠️ (§10-B4, Q11)
+## 11. Sign in with Apple (§10-B4, Q11)
 
-- 상황: 로그인 수단이 카카오 하나다. App Store Review Guideline 4.8 은 제3자 로그인으로 계정을 만드는 앱에 "이름·이메일만 받고, 이메일을 숨길 수 있고, 광고 추적에 쓰지 않는" 대체 로그인 (Sign in with Apple 이 충족) 을 요구한다. 지금 상태로 iOS 를 제출하면 **4.8 반려 가능성이 높다**.
-- 👤 서버 담당과 B4 채택 여부를 정한다: `POST /auth/apple {identityToken}` (Apple 공개키로 검증, `LoginResponse` 재사용), 회원 테이블에 provider 구분이 필요할 수 있다 (`findByOauthId`).
-- 채택하면 앱 작업: `sign_in_with_apple` 패키지, 로그인 sheet 버튼, Runner 의 Sign in with Apple capability (entitlement), App ID capability. 탈퇴 시 Apple REST API (`https://appleid.apple.com/auth/revoke`) 로 token 을 폐기하는 일도 서버가 해야 한다 (5.1.1(v)).
-- 채택이 늦어지면: PLAN Q11 대로 Android 를 먼저 출시하고 iOS 는 보류한다.
+- 상황: App Store Review Guideline 4.8 은 제3자 로그인 (카카오) 만 있는 앱에 개인정보 보호형 대체 로그인을 요구한다. Sign in with Apple 로 충족한다.
+- ✅ 앱: iOS 로그인 sheet 에 "Apple로 로그인" 버튼 (`lib/core/auth/apple_sign_in.dart`, `login_sheet.dart`). Android 에는 없다. nonce 원문은 서버로, SHA-256 은 Apple 로 보낸다. entitlement `com.apple.developer.applesignin` 은 Universal Links 를 꺼도 들어간다 (`ios/Runner/RunnerAppleOnly.entitlements`, `ios/Flutter/UniversalLinks.xcconfig`).
+- ✅ 서버 (back `feat/apple-login`, 아직 `dev` 에 없다): `POST /auth/apple {identityToken, authorizationCode, nonce}` → `LoginResponse`. Apple 공개키로 서명·발급자·번들 ID·만료·nonce 를 검증한다. 탈퇴 때 Apple 토큰을 revoke 한다 (5.1.1(v)). 설정과 DB 변경은 back `docs/DEPLOY.md` §3-1.
+- ⚠️ 👤 Apple Developer: App ID `com.listywave.app` 에 **Sign in with Apple capability 를 켜야 서명된다** (켜지 않으면 iOS 서명 빌드가 실패한다). Keys 에서 Sign in with Apple 키 (.p8) 를 만든다.
+- ⚠️ 👤 서버: `.env` 에 `OAUTH_APPLE_*` 4개, 운영 DB 에 `ALTER TABLE users MODIFY oauth_id BIGINT NULL;` 한 번. 이것 없이 배포하면 Apple 로그인은 "지원하지 않는 OAuth" 로 실패하고 카카오는 그대로 된다.
+- 👤 iPhone 실기기에서 로그인, 재로그인, 탈퇴를 확인한다 (시뮬레이터·테스트로는 Apple 창 자체를 확인하지 못했다).
+- 👤 심사: Apple 로 가입한 계정도 닉네임은 온보딩에서 정한다. 임시 닉네임은 `apple` + 숫자 5자리다.
 
 ## 12. 배포
 

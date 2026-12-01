@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/env.dart';
 import '../network/auth_interceptor.dart';
 import '../network/dio_provider.dart';
+import 'apple_sign_in.dart';
 import 'kakao_login_webview.dart';
 import 'login_response.dart';
 import 'token_storage.dart';
@@ -100,6 +101,22 @@ class AuthController extends Notifier<AuthState> {
     final response = await _dio.get<Map<String, dynamic>>(
       '/auth/redirect/kakao',
       queryParameters: {'code': code},
+    );
+    final login = LoginResponse.fromJson(response.data!);
+    await this.login(login);
+    return login;
+  }
+
+  /// Sign in with Apple ([AppleSignInService]) 로 받은 정보로 로그인한다.
+  /// 탈퇴 회원이면 400 `DELETED_USER_EXCEPTION`, 잘못된 토큰이면 400 `INVALID_APPLE_TOKEN` 이다.
+  Future<LoginResponse> loginWithApple(AppleCredential credential) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/auth/apple',
+      data: {
+        'identityToken': credential.identityToken,
+        'authorizationCode': credential.authorizationCode,
+        'nonce': credential.nonce,
+      },
     );
     final login = LoginResponse.fromJson(response.data!);
     await this.login(login);

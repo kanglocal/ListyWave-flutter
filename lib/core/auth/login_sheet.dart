@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../app/env.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../network/app_exception.dart';
 import '../theme/colors.dart';
 import '../theme/typography.dart';
+import 'apple_sign_in.dart';
 import 'auth_controller.dart';
 import 'kakao_login_webview.dart';
 import 'login_response.dart';
@@ -35,6 +37,26 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
     await _login(
       () => ref.read(authControllerProvider.notifier).loginWithKakaoCode(code),
       isKakao: true,
+    );
+  }
+
+  Future<void> _loginWithApple() async {
+    final AppleCredential? credential;
+    try {
+      credential = await ref.read(appleSignInServiceProvider).signIn();
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).login_failed)),
+        );
+      }
+      return;
+    }
+    if (credential == null || !mounted) return;
+    await _login(
+      () =>
+          ref.read(authControllerProvider.notifier).loginWithApple(credential!),
+      isKakao: false,
     );
   }
 
@@ -69,8 +91,10 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
         router.go('/');
         return;
       }
-      // 탈퇴 회원의 카카오 로그인은 400 `DELETED_USER_EXCEPTION` 이다 (`AuthService.java`).
-      if (isKakao && error.status == 400) {
+      // 탈퇴 회원의 로그인은 400 `DELETED_USER_EXCEPTION` 이다 (`AuthService.java`).
+      // 카카오는 예전부터 400 이면 탈퇴 안내로 보냈다. Apple 은 잘못된 토큰도 400 이라 code 로 가른다.
+      if ((isKakao && error.status == 400) ||
+          error.code == 'DELETED_USER_EXCEPTION') {
         router.go('/withdrawn-account');
       } else {
         messenger?.showSnackBar(SnackBar(content: Text(failed)));
@@ -90,6 +114,7 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isDev = ref.watch(envProvider).isDev;
+    final apple = ref.watch(appleSignInServiceProvider);
     final text = context.typo.body.copyWith(color: AppColors.black);
     // web `LoginModal.tsx` 를 `Modal size="large"` (`Modal.css.ts`: 흰색, radius 30,
     // padding 60 25, 최소 327) 에 담은 모양. web 은 바깥을 눌러 닫지만 앱은 × 도 둔다.
@@ -152,6 +177,23 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
                         ),
                       ),
                     ),
+                    // web 에 없는 앱 기능 (App Store 심사 4.8). 카카오 버튼과 같은 크기.
+                    if (apple.isAvailable) ...[
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: 183,
+                        height: 45,
+                        child: SignInWithAppleButton(
+                          key: const Key('login.apple'),
+                          text: l10n.login_apple,
+                          height: 45,
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(12),
+                          ),
+                          onPressed: _loginWithApple,
+                        ),
+                      ),
+                    ],
                     if (isDev) ...[
                       const SizedBox(height: 10),
                       // buttonForLocal: 높이 47, 1px line, whiteblue, radius 12.

@@ -482,5 +482,6 @@
   "toast_blocked": "User blocked.",
   "toast_blockFailed": "Failed to block. Please try again later.",
   "toast_unblocked": "User unblocked.",
-  "toast_unblockFailed": "Failed to unblock. Please try again later."
+  "toast_unblockFailed": "Failed to unblock. Please try again later.",
+  "login_apple": "Sign in with Apple"
 }
