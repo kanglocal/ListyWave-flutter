@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/current_user.dart';
 import '../../../core/models/history_type.dart';
 import '../data/history_api.dart';
 
@@ -12,8 +13,10 @@ class HistoriesNotifier extends AsyncNotifier<List<HistoryType>> {
 
   final int listId;
 
+  /// 비공개 히스토리는 backend 가 오너에게만 준다.
   @override
   Future<List<HistoryType>> build() async {
+    ref.watch(currentUserIdProvider);
     final histories = await ref.watch(historyApiProvider).getHistories(listId);
     return [...histories]
       ..sort((a, b) => a.createdDate.compareTo(b.createdDate));
