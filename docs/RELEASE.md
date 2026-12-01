@@ -100,6 +100,18 @@
 - 삭제 요청: 예 (앱 안 탈퇴 + 위 웹 URL).
 - 서버 호스팅·R2 는 "처리 위탁 (service provider)" 이라 "공유" 에 넣지 않는다.
 - 비로그인 사용자는 데이터를 보내지 않는다 (조회만).
+- 신고 (사유·상세 내용) 도 위 "기타 사용자 생성 콘텐츠" 에 들어간다 (`lib/features/report/data/report_api.dart`).
+
+**외부 서비스에 기기가 직접 접속하는 것** (우리 서버로 보내지 않는다. 제출 전 👤 검토)
+
+| 기능 | 접속 대상 | 언제 | 코드 |
+|---|---|---|---|
+| YouTube 썸네일 | `img.youtube.com` | YouTube 링크가 있는 아이템을 보거나 작성할 때 | `lib/core/widgets/video_embed.dart` |
+| YouTube 플레이어 (WebView, `youtube_player_iframe`) | YouTube (Google) | 썸네일을 눌렀을 때만 | 같은 파일 |
+| 링크 미리보기 (OG 태그) | 아이템에 적힌 외부 사이트 | 링크가 있는 아이템을 보거나 리스트 작성 중 링크를 넣었을 때 | `lib/core/link_preview/link_preview_fetcher.dart` |
+
+- 이 접속에서 상대 사이트는 기기 IP·User-Agent 를 본다. 앱이 우리 쪽에 모으는 데이터는 아니라서 위 표에는 넣지 않았다.
+- 👤 YouTube 플레이어는 Google 코드가 WebView 안에서 돈다. Apple 은 "앱에 넣은 third-party 코드가 모으는 데이터" 도 신고하라고 한다. Usage Data / Identifiers 를 Google 몫으로 적을지, 개인정보처리방침의 "외부 서비스" 항목에만 적을지 정해야 한다. Play Data safety 도 같은 판단을 한다.
 
 ## 11. Sign in with Apple ⚠️ (§10-B4, Q11)
 
