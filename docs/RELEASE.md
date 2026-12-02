@@ -121,7 +121,7 @@
 
 - 상황: App Store Review Guideline 4.8 은 제3자 로그인 (카카오) 만 있는 앱에 개인정보 보호형 대체 로그인을 요구한다. Sign in with Apple 로 충족한다.
 - ✅ 앱: iOS 로그인 sheet 에 "Apple로 로그인" 버튼 (`lib/core/auth/apple_sign_in.dart`, `login_sheet.dart`). Android 에는 없다. nonce 원문은 서버로, SHA-256 은 Apple 로 보낸다. entitlement `com.apple.developer.applesignin` 은 Universal Links 를 꺼도 들어간다 (`ios/Runner/RunnerAppleOnly.entitlements`, `ios/Flutter/UniversalLinks.xcconfig`).
-- ✅ 서버 (back `dev` `7216a5e`, 실서버 배포 전): `POST /auth/apple {identityToken, authorizationCode, nonce}` → `LoginResponse`. Apple 공개키로 서명·발급자·번들 ID·만료·nonce 를 검증한다. 탈퇴 때 Apple 토큰을 revoke 한다 (5.1.1(v)). 설정과 DB 변경은 back `docs/DEPLOY.md` §3-1.
+- ✅ 서버 (back `dev` `0f2f5a0`, 실서버 배포 전): `POST /auth/apple {identityToken, authorizationCode, nonce}` → `LoginResponse`. Apple 공개키로 서명·발급자·번들 ID·만료·nonce 를 검증한다. 탈퇴 때 Apple 토큰을 revoke 한다 (5.1.1(v)). revoke 가 실패하면 refresh token 을 남겨 둔다 (다시 시도하는 작업은 아직 없다). 설정과 DB 변경은 back `docs/DEPLOY.md` §3-1.
 - ⚠️ 👤 Apple Developer: App ID `com.listywave.app` 에 **Sign in with Apple capability 를 켜야 서명된다** (켜지 않으면 iOS 서명 빌드가 실패한다). Keys 에서 Sign in with Apple 키 (.p8) 를 만든다.
 - ⚠️ 👤 서버: `.env` 에 `OAUTH_APPLE_*` 4개, 운영 DB 에 `ALTER TABLE users MODIFY oauth_id BIGINT NULL;` 한 번. 이것 없이 배포하면 Apple 로그인은 "지원하지 않는 OAuth" 로 실패하고 카카오는 그대로 된다.
 - 👤 iPhone 실기기에서 로그인, 재로그인, 탈퇴를 확인한다 (시뮬레이터·테스트로는 Apple 창 자체를 확인하지 못했다).
