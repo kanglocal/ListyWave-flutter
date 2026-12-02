@@ -1,4 +1,8 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
@@ -149,5 +153,76 @@ void main() {
       AppRoutes.withdrawnAccount,
     );
     expect(container.read(authControllerProvider).status, AuthStatus.loggedOut);
+  });
+
+  group('AppleSignInService (plugin channel)', () {
+    const channel = MethodChannel(
+      'com.aboutyou.dart_packages.sign_in_with_apple',
+    );
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    void respond(Object? Function(MethodCall call) handler) {
+      messenger.setMockMethodCallHandler(
+        channel,
+        (call) async => handler(call),
+      );
+    }
+
+    test('원문 nonce 를 돌려주고 Apple 에는 그 sha256 hex 를 보낸다', () async {
+      String? sentNonce;
+      respond((call) {
+        sentNonce = ((call.arguments as List).first as Map)['nonce'] as String?;
+        return {
+          'type': 'appleid',
+          'authorizationCode': 'code',
+          'identityToken': 'token',
+        };
+      });
+
+      final credential = await const AppleSignInService().signIn();
+
+      expect(credential!.identityToken, 'token');
+      expect(credential.authorizationCode, 'code');
+      expect(
+        sentNonce,
+        sha256.convert(utf8.encode(credential.nonce)).toString(),
+      );
+    });
+
+    test('identityToken 이 없으면 Exception 으로 실패한다 (로그인 창이 잡아 안내한다)', () async {
+      respond((_) => {'type': 'appleid', 'authorizationCode': 'code'});
+
+      await expectLater(
+        const AppleSignInService().signIn(),
+        throwsA(isA<AppleSignInFailure>()),
+      );
+    });
+
+    test('취소하면 null 이다', () async {
+      respond(
+        (_) => throw PlatformException(
+          code: 'authorization-error/canceled',
+          message: 'The user canceled the authorization attempt.',
+        ),
+      );
+
+      expect(await const AppleSignInService().signIn(), isNull);
+    });
+
+    test('취소가 아닌 Apple 오류는 그대로 올린다 (로그인 창이 실패를 안내한다)', () async {
+      respond(
+        (_) => throw PlatformException(
+          code: 'authorization-error/unknown',
+          message: 'The operation couldn’t be completed. (1000)',
+        ),
+      );
+
+      await expectLater(
+        const AppleSignInService().signIn(),
+        throwsA(isA<Exception>()),
+      );
+    });
   });
 }

@@ -32,7 +32,10 @@ class AppleSignInService {
         nonce: sha256.convert(utf8.encode(nonce)).toString(),
       );
       final token = credential.identityToken;
-      if (token == null) throw StateError('identityToken 이 없다');
+      if (token == null) {
+        // Error 가 아니라 Exception 이어야 로그인 창이 "로그인 실패" 로 안내한다
+        throw const AppleSignInFailure('identityToken 이 없다');
+      }
       return (
         identityToken: token,
         authorizationCode: credential.authorizationCode,
@@ -48,6 +51,16 @@ class AppleSignInService {
     final random = Random.secure();
     return base64UrlEncode(List.generate(32, (_) => random.nextInt(256)));
   }
+}
+
+/// Apple 이 로그인 정보를 주지 않았을 때 (취소가 아닌 실패)
+class AppleSignInFailure implements Exception {
+  const AppleSignInFailure(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'AppleSignInFailure: $message';
 }
 
 final appleSignInServiceProvider = Provider<AppleSignInService>(
