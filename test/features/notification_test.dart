@@ -164,4 +164,26 @@ void main() {
         .toList();
     expect(list.first.type, NotificationKind.comment);
   });
+
+  testWidgets('홈 헤더 아이콘은 웹처럼 촘촘하다 (Material 최소 48 로 벌어지지 않는다)', (tester) async {
+    await pumpWithApi(tester, userId: 9, onMock: _mockAlarms);
+    await settle(tester);
+
+    double centerX(String tooltip) => tester
+        .getCenter(
+          find
+              .ancestor(
+                of: find.byTooltip(tooltip),
+                matching: find.byType(IconButton),
+              )
+              .first,
+        )
+        .dx;
+    final search = centerX('검색');
+    final bell = centerX('알림 페이지 이동 버튼');
+    final profile = centerX('사용자 프로필 이미지');
+
+    expect(bell - search, 36);
+    expect(profile - bell, 36);
+  });
 }

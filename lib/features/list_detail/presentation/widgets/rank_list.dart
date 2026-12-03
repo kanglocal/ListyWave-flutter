@@ -55,18 +55,14 @@ class _RankListSectionState extends State<RankListSection> {
                 ),
               ],
             ),
-            // web SelectComponent: 테두리 없음, 13 black.
+            // web SelectComponent: 테두리 없음, 13 black, 꺾쇠 없음 (DropdownIndicator: () => null).
             DropdownButton<_ListViewType>(
               key: const Key('listDetail.viewType'),
               value: _type,
               underline: const SizedBox.shrink(),
               borderRadius: BorderRadius.circular(8),
               dropdownColor: AppColors.white,
-              icon: const Icon(
-                Icons.keyboard_arrow_down,
-                color: AppColors.black,
-                size: 20,
-              ),
+              icon: const SizedBox.shrink(),
               style: context.typo.label.copyWith(
                 fontSize: 13,
                 letterSpacing: 0,

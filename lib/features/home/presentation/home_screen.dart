@@ -150,6 +150,10 @@ class _HeaderIcon extends StatelessWidget {
       onPressed: onTap,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints.tightFor(width: 36, height: 40),
+      // 기본 (padded) 이면 Material 이 최소 48 로 키워 아이콘 사이가 웹보다 훨씬 벌어진다.
+      style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
       icon: child,
     );
   }
