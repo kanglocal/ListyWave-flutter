@@ -389,7 +389,16 @@ class _CommentsCard extends StatelessWidget {
         child: InkWell(
           key: const Key('listDetail.comments'),
           borderRadius: BorderRadius.circular(20),
-          onTap: () => showCommentsSheet(context, listId: listId),
+          onTap: () async {
+            final ownerBlocked = await showCommentsSheet(
+              context,
+              listId: listId,
+            );
+            if (!ownerBlocked || !context.mounted) return;
+            // 댓글 창의 안내는 창과 함께 사라지므로 여기서 다시 띄우고, 차단한 사람의 리스트를 닫는다.
+            showToast(context, l10n.toast_blocked);
+            context.canPop() ? context.pop() : context.go(AppRoutes.home);
+          },
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(

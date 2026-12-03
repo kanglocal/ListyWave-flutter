@@ -29,6 +29,7 @@ Future<bool> confirmBlock(
   );
   if (!confirmed) return false;
   return _run(
+    userId,
     () => actions.block(userId),
     messenger,
     success: l10n.toast_blocked,
@@ -44,6 +45,7 @@ Future<bool> unblockUser(BuildContext context, {required int userId}) {
     listen: false,
   ).read(blockActionsProvider);
   return _run(
+    userId,
     () => actions.unblock(userId),
     ScaffoldMessenger.maybeOf(context),
     success: l10n.toast_unblocked,
@@ -51,12 +53,17 @@ Future<bool> unblockUser(BuildContext context, {required int userId}) {
   );
 }
 
+/// 차단·해제 요청이 진행 중인 사용자. 버튼을 연타해도 요청과 안내는 한 번만 나간다.
+final Set<int> _pending = {};
+
 Future<bool> _run(
+  int userId,
   Future<void> Function() action,
   ScaffoldMessengerState? messenger, {
   required String success,
   required String failed,
 }) async {
+  if (!_pending.add(userId)) return false;
   void toast(String message) {
     if (messenger == null || messenger.mounted) {
       showToastOn(messenger, message);
@@ -68,6 +75,8 @@ Future<bool> _run(
   } on Exception {
     toast(failed);
     return false;
+  } finally {
+    _pending.remove(userId);
   }
   toast(success);
   return true;

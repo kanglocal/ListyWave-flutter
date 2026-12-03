@@ -23,8 +23,12 @@ import '../../../report/presentation/report_sheet.dart';
 import '../../application/list_detail_providers.dart';
 
 /// web 리스트 상세의 전체 댓글 bottom sheet (`Comments.tsx` + `CommentForm.tsx`).
-Future<void> showCommentsSheet(BuildContext context, {required int listId}) =>
-    showModalBottomSheet<void>(
+/// 댓글 창에서 리스트 주인을 차단하면 창을 닫고 true 를 돌려준다 (리스트 화면도 닫아야 한다).
+Future<bool> showCommentsSheet(
+  BuildContext context, {
+  required int listId,
+}) async =>
+    await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -49,7 +53,8 @@ Future<void> showCommentsSheet(BuildContext context, {required int listId}) =>
           ),
         ),
       ),
-    );
+    ) ??
+    false;
 
 /// 댓글 입력창이 지금 하는 일. web `useComment` store (status, commentId, replyId) 를 합친 것.
 sealed class _ComposerMode {
@@ -90,6 +95,7 @@ class CommentActions {
     required this.onDeleteComment,
     required this.onEditReply,
     required this.onDeleteReply,
+    this.onBlocked,
   });
 
   final int? currentUserId;
@@ -100,6 +106,9 @@ class CommentActions {
   final void Function(CommentType comment) onDeleteComment;
   final void Function(ReplyType reply) onEditReply;
   final void Function(ReplyType reply) onDeleteReply;
+
+  /// 댓글·답글 작성자를 차단한 뒤 불린다.
+  final void Function(int userId)? onBlocked;
 }
 
 class CommentsSheet extends ConsumerStatefulWidget {
@@ -117,6 +126,7 @@ class CommentsSheet extends ConsumerStatefulWidget {
 }
 
 class _CommentsSheetState extends ConsumerState<CommentsSheet> {
+  int? _ownerId;
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
   _ComposerMode _mode = const _NewComment();
@@ -208,6 +218,12 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     }
   }
 
+  /// 리스트 주인을 차단했으면 창을 닫는다 (리스트 화면은 [showCommentsSheet] 를 부른 쪽이 닫는다).
+  void _onBlocked(int userId) {
+    if (!mounted) return;
+    if (userId == _ownerId) Navigator.of(context).pop(true);
+  }
+
   void _onReply(CommentType comment, ReplyType? reply) {
     if (requireLogin(context) == null) return;
     final me = ref.read(currentUserIdProvider);
@@ -242,6 +258,9 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
     final state = ref.watch(provider);
     final page = state.value;
     final userId = ref.watch(currentUserIdProvider);
+    // 차단 직후 리스트 상세가 다시 읽히는 동안에도 주인을 알도록 마지막 값을 둔다.
+    _ownerId =
+        ref.watch(listDetailProvider(widget.listId)).value?.ownerId ?? _ownerId;
     final actions = CommentActions(
       currentUserId: userId,
       onReply: _onReply,
@@ -250,6 +269,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
       onEditReply: _onEditReply,
       onDeleteReply: (r) =>
           _delete(() => _notifier.deleteReply(r.commentId, r.id)),
+      onBlocked: _onBlocked,
     );
 
     final List<Widget> slivers;
@@ -525,6 +545,17 @@ class _CommentTileState extends State<CommentTile> {
     if (widget.initiallyOpened) _repliesOpened = true;
   }
 
+  Future<void> _block(int userId, String nickname) async {
+    // 차단하면 댓글이 다시 읽혀 이 tile 이 사라질 수 있으므로 콜백을 먼저 잡아 둔다.
+    final onBlocked = widget.actions?.onBlocked;
+    final blocked = await confirmBlock(
+      context,
+      userId: userId,
+      nickname: nickname,
+    );
+    if (blocked) onBlocked?.call(userId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -563,11 +594,7 @@ class _CommentTileState extends State<CommentTile> {
                   )
                 : null,
             onBlock: me != null && !c.isDeleted && c.userId != me
-                ? () => confirmBlock(
-                    context,
-                    userId: c.userId,
-                    nickname: c.userNickname,
-                  )
+                ? () => _block(c.userId, c.userNickname)
                 : null,
           ),
           if (c.replies.isNotEmpty && !_repliesOpened)
@@ -622,11 +649,7 @@ class _CommentTileState extends State<CommentTile> {
                         )
                       : null,
                   onBlock: me != null && reply.userId != me
-                      ? () => confirmBlock(
-                          context,
-                          userId: reply.userId,
-                          nickname: reply.userNickname,
-                        )
+                      ? () => _block(reply.userId, reply.userNickname)
                       : null,
                 ),
               ),

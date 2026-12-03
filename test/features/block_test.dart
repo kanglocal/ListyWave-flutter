@@ -5,6 +5,7 @@ import 'package:listywave_app/app/router.dart';
 import 'package:listywave_app/core/auth/login_sheet.dart';
 import 'package:listywave_app/features/follow/application/follow_providers.dart';
 import 'package:listywave_app/features/list_detail/presentation/list_detail_screen.dart';
+import 'package:listywave_app/features/list_detail/presentation/widgets/comments_sheet.dart';
 
 import '../helpers/fixtures.dart';
 import '../helpers/pump_app.dart';
@@ -176,6 +177,54 @@ void main() {
     expect(writesOf(api), ['POST /blocks/$writer']);
     expect(api.sent('GET', '/lists/7/comments').length, greaterThan(before));
     expect(find.text(_blockedToast).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('댓글: 리스트 주인을 답글에서 차단하면 댓글 sheet 와 상세를 닫고 안내한다', (tester) async {
+    // list 7 의 주인은 3 이고, 댓글 33 의 답글 71 을 3 이 썼다.
+    final (_, api) = await _open(
+      tester,
+      AppRoutes.listDetail('7'),
+      onMock: (api) => _mockBlock(api, 3),
+    );
+    await _tap(tester, 'listDetail.comments');
+    await _tap(tester, 'comment.33.showReplies');
+
+    await _tap(tester, 'reply.71.block');
+    await _tap(tester, 'confirmDialog.confirm');
+
+    expect(writesOf(api), ['POST /blocks/3']);
+    expect(find.byType(CommentsSheet), findsNothing);
+    expect(find.byType(ListDetailScreen), findsNothing);
+    expect(find.text(_blockedToast).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('차단 해제를 연타해도 요청은 한 번만 보낸다', (tester) async {
+    final (_, api) = await _open(
+      tester,
+      AppRoutes.account,
+      onMock: (api) {
+        api.adapter.onGet(
+          '/blocks',
+          (s) => s.reply(200, [
+            {'id': 3, 'nickname': '서핑하는개발자', 'profileImageUrl': null},
+          ]),
+        );
+        api.adapter.onDelete(
+          '/blocks/3',
+          (s) => s.reply(204, null, delay: const Duration(milliseconds: 300)),
+        );
+      },
+    );
+    await _tap(tester, 'account.blocks');
+
+    final unblock = find.byKey(const Key('blocked.3.unblock'));
+    await tester.tap(unblock);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(unblock);
+    await settle(tester);
+
+    expect(writesOf(api), ['DELETE /blocks/3']);
+    expect(find.text('차단을 해제했어요.'), findsOneWidget);
   });
 
   testWidgets('설정 → 차단한 사용자: 목록을 보이고 해제하면 다시 읽어 빈 안내를 보인다', (tester) async {
