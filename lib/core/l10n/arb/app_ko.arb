@@ -356,7 +356,7 @@
   "@search_listCountTitle": {
     "description": "web searchLocale listCountFirst"
   },
-  "search_listCount": "{count}건",
+  "search_listCount": "{count} 건",
   "@search_listCount": {
     "description": "web searchLocale listCountLast",
     "placeholders": {
@@ -369,7 +369,7 @@
   "@search_userCountTitle": {
     "description": "web searchLocale userCountFirst"
   },
-  "search_userCount": "{count}건",
+  "search_userCount": "{count} 건",
   "@search_userCount": {
     "description": "web searchLocale userCountLast",
     "placeholders": {
@@ -890,9 +890,13 @@
   "@collect_noFolder": {
     "description": "앱 추가: 폴더가 없을 때 (PLAN §11 Q1)"
   },
-  "collect_addFolder": "새 폴더 만들기",
+  "collect_addFolder": "새로운 폴더 추가하기",
   "@collect_addFolder": {
     "description": "web CollectFolderSheet.tsx"
+  },
+  "collection_addFolder": "폴더 추가하기",
+  "@collection_addFolder": {
+    "description": "web collection/page.tsx 아래 버튼"
   },
   "collect_newFolder": "새로운 폴더",
   "@collect_newFolder": {

@@ -319,7 +319,8 @@ class _ListEditorFormState extends ConsumerState<ListEditorForm> {
             context,
             hintText: l10n.listEditor_titleHint,
             errorText: titleError,
-            counterText: l10n.common_lengthCounter(
+            // web StepOne: 제목 글자 수는 칸 안 오른쪽, 소개는 글자 수 없이 오류만 보인다.
+            insideCounter: l10n.common_lengthCounter(
               _title.text.length,
               ListRules.titleMax,
             ),
@@ -339,10 +340,6 @@ class _ListEditorFormState extends ConsumerState<ListEditorForm> {
             context,
             hintText: l10n.listEditor_descriptionHint,
             errorText: validateListDescription(l10n, _description.text),
-            counterText: l10n.common_lengthCounter(
-              _description.text.length,
-              ListRules.descriptionMax,
-            ),
           ),
         ),
         _fieldLabel(l10n.listEditor_categoryLabel, required: true),

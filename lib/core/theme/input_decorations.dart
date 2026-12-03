@@ -11,6 +11,7 @@ InputDecoration listyInputDecoration(
   String? hintText,
   String? errorText,
   String? counterText,
+  String? insideCounter,
   Color fill = AppColors.white,
 }) {
   final border = OutlineInputBorder(
@@ -24,6 +25,19 @@ InputDecoration listyInputDecoration(
     errorStyle: context.typo.label.copyWith(color: AppColors.red),
     counterText: counterText,
     counterStyle: context.typo.bodyRegular.copyWith(color: AppColors.bluegray6),
+    // web list/create inputDiv: 글자 수를 칸 안 오른쪽에 둔다 (오류면 red).
+    suffixIcon: insideCounter == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 16, 0),
+            child: Text(
+              insideCounter,
+              style: context.typo.bodyRegular.copyWith(
+                color: errorText == null ? AppColors.bluegray6 : AppColors.red,
+              ),
+            ),
+          ),
+    suffixIconConstraints: const BoxConstraints(),
     filled: true,
     fillColor: fill,
     isDense: true,

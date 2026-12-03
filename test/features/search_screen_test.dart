@@ -33,7 +33,7 @@ void main() {
       // 전체 카테고리가 아니면 유저 검색을 하지 않는다 (web SearchResult.tsx).
       expect(api.sent('GET', '/users'), isEmpty);
       expect(find.text('맛집 리스트 1'), findsOneWidget);
-      expect(find.text('2건'), findsOneWidget);
+      expect(find.text('2 건'), findsOneWidget);
     },
   );
 
@@ -98,5 +98,23 @@ void main() {
     await tester.tap(find.text('콜렉트순').last);
     await settle(tester);
     expect(queriesOf(api, '/lists/search').last['sort'], 'collect');
+  });
+
+  testWidgets('검색 아이콘은 비어 있으면 왼쪽, 입력하면 오른쪽에 있고 누르면 바로 검색한다', (tester) async {
+    await pumpSearch(tester, '/search?categoryCode=5');
+    final field = tester.getRect(find.byKey(const Key('search.keyword')));
+    final left = find.byKey(const Key('search.submit.left'));
+    expect(left, findsOneWidget);
+    expect(tester.getCenter(left).dx, lessThan(field.center.dx));
+
+    await tester.enterText(find.byKey(const Key('search.keyword')), '빵');
+    await tester.pump();
+    final right = find.byKey(const Key('search.submit.right'));
+    expect(left, findsNothing);
+    expect(tester.getCenter(right).dx, greaterThan(field.center.dx));
+
+    await tester.tap(right);
+    await settle(tester);
+    expect(queriesOf(api, '/lists/search').last['keyword'], '빵');
   });
 }

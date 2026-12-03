@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:listywave_app/app/router.dart';
+import 'package:listywave_app/core/theme/colors.dart';
 import 'package:listywave_app/core/upload/image_compressor.dart';
 import 'package:listywave_app/core/upload/image_source.dart';
 import 'package:listywave_app/features/list_detail/presentation/list_detail_screen.dart';
@@ -250,6 +251,27 @@ void main() {
       expect(music.selected, isTrue);
       final next = tester.widget<TextButton>(find.byKey(_k('editor.next')));
       expect(next.onPressed, isNotNull);
+    });
+
+    testWidgets('1단계: 제목 글자 수는 칸 안 오른쪽에 있고 넘치면 빨갛다, 소개에는 글자 수가 없다', (
+      tester,
+    ) async {
+      final (container, _) = await pumpWithApi(tester, userId: 9);
+      container.read(routerProvider).push(AppRoutes.listCreate);
+      await settle(tester);
+
+      final field = find.byKey(_k('editor.title'));
+      final counter = find.descendant(of: field, matching: find.text('0/30'));
+      expect(counter, findsOneWidget);
+      expect(
+        tester.getCenter(counter).dx,
+        greaterThan(tester.getCenter(field).dx),
+      );
+      expect(find.textContaining('/200'), findsNothing);
+
+      await _enter(tester, field, 'ㄱ' * 31);
+      final over = find.descendant(of: field, matching: find.text('31/30'));
+      expect(tester.widget<Text>(over).style?.color, AppColors.red);
     });
 
     testWidgets('아이템이 3개보다 적으면 다음으로 갈 수 없고 같은 이름이면 막는다', (tester) async {

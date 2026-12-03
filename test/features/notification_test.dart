@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:listywave_app/app/router.dart';
+import 'package:listywave_app/core/theme/colors.dart';
 import 'package:listywave_app/core/models/notification_type.dart';
 import 'package:listywave_app/features/list_detail/presentation/list_detail_screen.dart';
 import 'package:listywave_app/features/notification/presentation/notification_screen.dart';
@@ -50,8 +51,14 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('리스티웨이브 앱 출시 안내'), findsOneWidget);
-        // 읽지 않은 알림 표시.
-        expect(find.byKey(const Key('notification.91.unread')), findsOneWidget);
+        // 읽지 않은 알림은 검정 글자다 (web message.new, 읽으면 lightgray).
+        expect(
+          tester
+              .widget<Text>(find.byKey(const Key('notification.91.message')))
+              .style
+              ?.color,
+          AppColors.black,
+        );
 
         await tester.tap(find.byKey(const Key('notification.91')));
         await settle(tester);

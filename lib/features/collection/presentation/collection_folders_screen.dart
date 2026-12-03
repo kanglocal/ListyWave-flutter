@@ -87,7 +87,7 @@ class CollectionFoldersScreen extends ConsumerWidget {
                     width: 16,
                     height: 16,
                   ),
-                  label: Text(l10n.collect_addFolder),
+                  label: Text(l10n.collection_addFolder),
                 ),
               ),
             ),

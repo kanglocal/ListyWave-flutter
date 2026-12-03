@@ -321,32 +321,32 @@ class NotificationTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
+            // web columnWrapper: 메시지 아래 4 에 날짜. 읽음 여부는 글자색으로만 보인다.
             Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    key: Key('notification.${n.id}.message'),
                     TextSpan(
-                      text: n.sendUser.nickname,
-                      style: message.copyWith(fontWeight: FontWeight.w600),
+                      children: [
+                        TextSpan(
+                          text: n.sendUser.nickname,
+                          style: message.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                        TextSpan(text: notificationMessage(l10n, n)),
+                      ],
                     ),
-                    TextSpan(text: notificationMessage(l10n, n)),
-                    TextSpan(text: '  $date', style: dateStyle),
-                  ],
-                ),
-                style: message,
+                    style: message,
+                  ),
+                  const SizedBox(height: 4),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 0, 0, 0),
+                    child: Text(date, style: dateStyle),
+                  ),
+                ],
               ),
             ),
-            if (!n.checked)
-              Container(
-                key: Key('notification.${n.id}.unread'),
-                width: 6,
-                height: 6,
-                margin: const EdgeInsets.fromLTRB(8, 0, 0, 0),
-                decoration: const BoxDecoration(
-                  color: AppColors.blue,
-                  shape: BoxShape.circle,
-                ),
-              ),
           ],
         ),
       ),

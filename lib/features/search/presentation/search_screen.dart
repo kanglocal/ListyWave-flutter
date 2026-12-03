@@ -120,37 +120,58 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
-                  // web KeywordArea.css.ts: 흰 바탕 radius 12, 15px, padding 11 40 11 15.
-                  child: TextField(
-                    key: const Key('search.keyword'),
-                    controller: _input,
-                    textInputAction: TextInputAction.search,
-                    onChanged: _onChanged,
-                    onSubmitted: _submit,
-                    style: context.typo.body.copyWith(
-                      letterSpacing: 0,
-                      color: AppColors.black,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: l10n.search_placeholder,
-                      hintStyle: context.typo.body.copyWith(
-                        letterSpacing: 0,
-                        color: AppColors.lightgray,
-                      ),
-                      filled: true,
-                      fillColor: AppColors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                      isDense: true,
-                      contentPadding: const EdgeInsets.fromLTRB(15, 11, 0, 11),
-                      suffixIcon: IconButton(
+                  // web KeywordArea: 흰 바탕 radius 12, 15px. 비어 있으면 아이콘이 왼쪽
+                  // (padding 11 40 11 40), 입력하면 오른쪽 (11 40 11 15) 으로 간다.
+                  child: ListenableBuilder(
+                    listenable: _input,
+                    builder: (context, _) {
+                      final typed = _input.text.isNotEmpty;
+                      final icon = _SearchIcon(
+                        key: Key(
+                          typed ? 'search.submit.right' : 'search.submit.left',
+                        ),
                         tooltip: l10n.search_title,
-                        onPressed: () => _submit(_input.text),
-                        icon: SvgPicture.asset('assets/icons/ver3/search.svg'),
-                      ),
-                    ),
+                        onTap: () => _submit(_input.text),
+                        padding: typed
+                            ? const EdgeInsets.fromLTRB(9, 0, 15, 0)
+                            : const EdgeInsets.fromLTRB(15, 0, 9, 0),
+                      );
+                      return TextField(
+                        key: const Key('search.keyword'),
+                        controller: _input,
+                        textInputAction: TextInputAction.search,
+                        onChanged: _onChanged,
+                        onSubmitted: _submit,
+                        style: context.typo.body.copyWith(
+                          letterSpacing: 0,
+                          color: AppColors.black,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: l10n.search_placeholder,
+                          hintStyle: context.typo.body.copyWith(
+                            letterSpacing: 0,
+                            color: AppColors.lightgray,
+                          ),
+                          filled: true,
+                          fillColor: AppColors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          isDense: true,
+                          contentPadding: EdgeInsets.fromLTRB(
+                            typed ? 15 : 0,
+                            11,
+                            0,
+                            11,
+                          ),
+                          prefixIcon: typed ? null : icon,
+                          prefixIconConstraints: const BoxConstraints(),
+                          suffixIcon: typed ? icon : null,
+                          suffixIconConstraints: const BoxConstraints(),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -189,11 +210,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         underline: const SizedBox.shrink(),
                         borderRadius: BorderRadius.circular(8),
                         dropdownColor: AppColors.white,
-                        icon: const Icon(
-                          Icons.keyboard_arrow_down,
-                          color: AppColors.black,
-                          size: 20,
-                        ),
+                        // web SelectComponent 처럼 꺾쇠가 없다.
+                        icon: const SizedBox.shrink(),
                         style: context.typo.label.copyWith(
                           fontSize: 13,
                           letterSpacing: 0,
@@ -299,6 +317,35 @@ TextStyle _sectionTitle(BuildContext context) => context.typo.subtitle.copyWith(
 
 TextStyle _sectionCount(BuildContext context) => context.typo.bodyRegular
     .copyWith(letterSpacing: -0.48, color: AppColors.deepblue10);
+
+/// web `public/icons/search.svg` (16x17, 회색). 눌러도 검색한다.
+class _SearchIcon extends StatelessWidget {
+  const _SearchIcon({
+    super.key,
+    required this.tooltip,
+    required this.onTap,
+    required this.padding,
+  });
+
+  final String tooltip;
+  final VoidCallback onTap;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 20,
+        child: Padding(
+          padding: padding,
+          child: SvgPicture.asset('assets/icons/search.svg'),
+        ),
+      ),
+    );
+  }
+}
 
 String _sortLabel(AppLocalizations l10n, SearchSort sort) => switch (sort) {
   SearchSort.newest => l10n.search_sortNew,
