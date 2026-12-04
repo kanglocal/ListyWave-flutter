@@ -587,7 +587,7 @@ test ! -s build/untranslated.txt                           # ko/en 키 불일치
 flutter analyze --fatal-infos
 flutter test --coverage
 # 가짜 완료 방지: skip/only, 미구현 placeholder 금지
-! grep -rnE "skip: *true|\.only\(|UnimplementedError\(|TODO\(port\)" lib test
+! grep -rnE "skip: *true|(^|[^A-Za-z0-9_])(test|group|testWidgets)\.only\(|UnimplementedError\(|TODO\(port\)" lib test
 # (선택) 최소 커버리지: lcov 요약으로 core/ ≥ 80%
 ```
 - CI (GitHub Actions) 는 같은 스크립트를 돌린다. 빌드 검증(`flutter build apk --flavor dev`)은 CI 의 별도 job 으로 둔다.

@@ -42,7 +42,8 @@ step "flutter test"
 flutter test --coverage
 
 step "가짜 완료 방지 (skip/only, 미구현 placeholder)"
-if grep -rnE "skip: *true|\.only\(|UnimplementedError\(|TODO\(port\)" lib test; then
+# test/group/testWidgets.only 만 잡는다. 예전 패턴 `\.only\(` 는 EdgeInsets.only( 도 잡았다.
+if grep -rnE "skip: *true|(^|[^A-Za-z0-9_])(test|group|testWidgets)\.only\(|UnimplementedError\(|TODO\(port\)" lib test; then
   fail "skip/only 또는 미구현 placeholder 가 남아 있다"
 fi
 
