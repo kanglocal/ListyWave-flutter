@@ -508,6 +508,8 @@ void main() {
     testWidgets('작성에 성공하면 댓글 목록을 다시 부른다 (요청 2회)', (tester) async {
       final api = await openComments(tester);
       expect(api.sent('GET', '/lists/7/comments'), hasLength(1));
+      // web 처럼 비행기 버튼은 글자를 입력해야 나타난다.
+      expect(find.byKey(const Key('comments.send')), findsNothing);
 
       await tester.enterText(
         find.byKey(const Key('comments.input')),

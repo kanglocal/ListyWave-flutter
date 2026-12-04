@@ -413,90 +413,124 @@ class _Composer extends StatelessWidget {
       _NewReply(:final nickname) => l10n.comment_replyTo(nickname),
       _EditComment() || _EditReply() => l10n.comment_editing,
     };
+    // web CommentForm: 흰 바탕 padding 10 안에 bggray pill (padding 10 12, radius 50,
+    // 답글·수정 중이거나 여러 줄이면 radius 10). 입력 16, 비행기는 글자가 있을 때만 보인다.
     return Material(
       color: AppColors.white,
       elevation: 8,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (banner != null)
-                Row(
+          padding: const EdgeInsets.all(10),
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              final hasText = controller.text.trim().isNotEmpty;
+              final active = banner != null || controller.text.contains('\n');
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.bggray,
+                  borderRadius: BorderRadius.circular(active ? 10 : 50),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: Text(
-                        banner,
-                        key: const Key('comments.composerBanner'),
-                        style: context.typo.labelSmall.copyWith(
-                          color: AppColors.gray,
-                        ),
+                    if (banner != null) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              banner,
+                              key: const Key('comments.composerBanner'),
+                              style: context.typo.labelSmall.copyWith(
+                                color: AppColors.gray,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            key: const Key('comments.cancelMode'),
+                            tooltip: l10n.comment_cancelButtonAlt,
+                            visualDensity: VisualDensity.compact,
+                            onPressed: onCancel,
+                            icon: SvgPicture.asset(
+                              'assets/icons/cancel_button.svg',
+                              width: 18,
+                              height: 18,
+                              colorFilter: const ColorFilter.mode(
+                                AppColors.lightgray,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    IconButton(
-                      key: const Key('comments.cancelMode'),
-                      tooltip: l10n.comment_cancelButtonAlt,
-                      visualDensity: VisualDensity.compact,
-                      onPressed: onCancel,
-                      icon: SvgPicture.asset(
-                        'assets/icons/cancel_button.svg',
-                        width: 18,
-                        height: 18,
-                        colorFilter: const ColorFilter.mode(
-                          AppColors.lightgray,
-                          BlendMode.srcIn,
+                      const SizedBox(height: 4),
+                    ],
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            key: const Key('comments.input'),
+                            controller: controller,
+                            focusNode: focusNode,
+                            readOnly: !isLoggedIn,
+                            onTap: isLoggedIn
+                                ? null
+                                : () => requireLogin(context),
+                            minLines: 1,
+                            maxLines: 3,
+                            maxLength: maxLength,
+                            textInputAction: TextInputAction.newline,
+                            style: context.typo.body.copyWith(
+                              fontSize: 16,
+                              color: AppColors.black,
+                            ),
+                            decoration: InputDecoration(
+                              counterText: '',
+                              isDense: true,
+                              contentPadding: EdgeInsets.zero,
+                              border: InputBorder.none,
+                              hintText: isLoggedIn
+                                  ? l10n.comment_placeholder
+                                  : l10n.comment_placeholderLogin,
+                              hintStyle: context.typo.body.copyWith(
+                                fontSize: 16,
+                                color: AppColors.lightgray,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                        if (hasText)
+                          IconButton(
+                            key: const Key('comments.send'),
+                            tooltip: l10n.comment_send,
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints.tightFor(
+                              width: 32,
+                              height: 24,
+                            ),
+                            onPressed: sending ? null : onSubmit,
+                            icon: SvgPicture.asset(
+                              'assets/icons/airplane_send.svg',
+                              width: 20,
+                              height: 20,
+                              colorFilter: const ColorFilter.mode(
+                                AppColors.blue,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      key: const Key('comments.input'),
-                      controller: controller,
-                      focusNode: focusNode,
-                      readOnly: !isLoggedIn,
-                      onTap: isLoggedIn ? null : () => requireLogin(context),
-                      minLines: 1,
-                      maxLines: 4,
-                      maxLength: maxLength,
-                      textInputAction: TextInputAction.newline,
-                      decoration: InputDecoration(
-                        counterText: '',
-                        isDense: true,
-                        border: InputBorder.none,
-                        hintText: isLoggedIn
-                            ? l10n.comment_placeholder
-                            : l10n.comment_placeholderLogin,
-                      ),
-                    ),
-                  ),
-                  ListenableBuilder(
-                    listenable: controller,
-                    builder: (context, _) => IconButton(
-                      key: const Key('comments.send'),
-                      tooltip: l10n.comment_send,
-                      onPressed: sending || controller.text.trim().isEmpty
-                          ? null
-                          : onSubmit,
-                      icon: SvgPicture.asset(
-                        'assets/icons/airplane_send.svg',
-                        width: 20,
-                        height: 20,
-                        colorFilter: const ColorFilter.mode(
-                          AppColors.blue,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -700,108 +734,163 @@ class _CommentBody extends StatelessWidget {
       if (id != null) context.push(AppRoutes.myList('$id'));
     }
 
-    final actionStyle = context.typo.labelSmall.copyWith(color: AppColors.gray);
-    return Row(
+    // web Comment.css.ts: 작성자 12/600, 시간 10/500 gray2, 본문 12/500 -0.36, 답글·신고 10/500 gray2.
+    final smallAction = context.typo.labelSmall.copyWith(
+      fontSize: 10,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w500,
+      color: AppColors.gray2,
+    );
+    final hasActions = onReply != null || onReport != null || onBlock != null;
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
-          onTap: openProfile,
-          child: UserProfileImage(
-            src: profileImageUrl,
-            size: imageSize,
-            semanticLabel: l10n.comment_profileImageAlt,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GestureDetector(
+              onTap: openProfile,
+              child: UserProfileImage(
+                src: profileImageUrl,
+                size: imageSize,
+                semanticLabel: l10n.comment_profileImageAlt,
+              ),
+            ),
+            const SizedBox(width: 8.85),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  GestureDetector(
-                    onTap: openProfile,
-                    child: Text(nickname, style: context.typo.labelBold),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Flexible(
+                        child: GestureDetector(
+                          onTap: openProfile,
+                          child: Text(
+                            nickname,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.typo.label.copyWith(
+                              fontSize: 12,
+                              letterSpacing: 0,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.black,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(timeDiff(date, l10n), style: smallAction),
+                    ],
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(height: 8),
                   Text(
-                    timeDiff(date, l10n),
-                    style: context.typo.labelSmall.copyWith(
-                      color: AppColors.gray,
+                    content,
+                    style: context.typo.label.copyWith(
+                      fontSize: 12,
+                      letterSpacing: -0.36,
+                      fontWeight: isDeleted ? FontWeight.w400 : FontWeight.w500,
+                      color: isDeleted ? AppColors.gray2 : AppColors.black,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 2),
-              Text(
-                content,
-                style: isDeleted
-                    ? context.typo.label.copyWith(color: AppColors.gray)
-                    : context.typo.label.copyWith(color: AppColors.black),
-              ),
-              if (onReply != null ||
-                  onEdit != null ||
-                  onDelete != null ||
-                  onReport != null ||
-                  onBlock != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 4, 0, 0),
-                  child: Wrap(
-                    spacing: 12,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (onReply != null)
-                        GestureDetector(
-                          key: Key('$keyPrefix.reply'),
-                          onTap: onReply,
-                          child: Text(l10n.comment_reply, style: actionStyle),
-                        ),
-                      // web `reportButton`: 1rem, gray2, 500.
-                      if (onReport != null)
-                        GestureDetector(
-                          key: Key('$keyPrefix.report'),
-                          onTap: onReport,
-                          child: Text(
-                            l10n.report_button,
-                            style: context.typo.labelSmall.copyWith(
-                              fontSize: 10,
-                              color: AppColors.gray2,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      if (onBlock != null)
-                        GestureDetector(
-                          key: Key('$keyPrefix.block'),
-                          onTap: onBlock,
-                          child: Text(
-                            l10n.block_button,
-                            style: context.typo.labelSmall.copyWith(
-                              fontSize: 10,
-                              color: AppColors.gray2,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      if (onEdit != null)
-                        GestureDetector(
-                          key: Key('$keyPrefix.edit'),
-                          onTap: onEdit,
-                          child: Text(l10n.comment_edit, style: actionStyle),
-                        ),
-                      if (onDelete != null)
-                        GestureDetector(
-                          key: Key('$keyPrefix.delete'),
-                          onTap: onDelete,
-                          child: Text(l10n.common_delete, style: actionStyle),
-                        ),
-                    ],
-                  ),
+            ),
+            // web actionButtonWrapper: 내 댓글이면 오른쪽 위 20 에 연필·휴지통 17 (lightgray), 사이 8.
+            if (onEdit != null || onDelete != null) ...[
+              const SizedBox(width: 16),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(0, 20, 0, 0),
+                child: Row(
+                  children: [
+                    if (onEdit != null)
+                      _IconAction(
+                        key: Key('$keyPrefix.edit'),
+                        asset: 'assets/icons/edit_pen.svg',
+                        label: l10n.comment_edit,
+                        onTap: onEdit!,
+                      ),
+                    if (onEdit != null && onDelete != null)
+                      const SizedBox(width: 8),
+                    if (onDelete != null)
+                      _IconAction(
+                        key: Key('$keyPrefix.delete'),
+                        asset: 'assets/icons/trash_can.svg',
+                        label: l10n.common_delete,
+                        onTap: onDelete!,
+                      ),
+                  ],
                 ),
+              ),
             ],
+          ],
+        ),
+        // web commentActions: 아래 6, 답글 버튼은 왼쪽 40 들여서, 버튼 사이 10.
+        if (hasActions)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(40, 6, 0, 0),
+            child: Wrap(
+              spacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (onReply != null)
+                  GestureDetector(
+                    key: Key('$keyPrefix.reply'),
+                    onTap: onReply,
+                    child: Text(l10n.comment_reply, style: smallAction),
+                  ),
+                if (onReport != null)
+                  GestureDetector(
+                    key: Key('$keyPrefix.report'),
+                    onTap: onReport,
+                    child: Text(l10n.report_button, style: smallAction),
+                  ),
+                if (onBlock != null)
+                  GestureDetector(
+                    key: Key('$keyPrefix.block'),
+                    onTap: onBlock,
+                    child: Text(l10n.block_button, style: smallAction),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// 내 댓글의 수정·삭제 아이콘 (web `edit_pen.svg`, `trash_can.svg` 17, lightgray).
+class _IconAction extends StatelessWidget {
+  const _IconAction({
+    super.key,
+    required this.asset,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String asset;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 16,
+        child: SvgPicture.asset(
+          asset,
+          width: 17,
+          height: 17,
+          colorFilter: const ColorFilter.mode(
+            AppColors.lightgray,
+            BlendMode.srcIn,
           ),
         ),
-      ],
+      ),
     );
   }
 }

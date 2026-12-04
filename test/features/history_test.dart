@@ -61,8 +61,13 @@ void main() {
         greaterThan(HistoryChartData.yOfRank(2)),
       );
       expect(HistoryChartData.rankOfY(-3), 3);
-      expect(data.maxY, greaterThan(HistoryChartData.yOfRank(1)));
-      expect(data.minY, lessThan(HistoryChartData.yOfRank(3)));
+      // web vAxis.ticks: 1위~10위 고정. 순위가 10 보다 낮으면 그만큼 늘린다.
+      expect(data.maxY, HistoryChartData.yOfRank(1));
+      expect(data.minY, HistoryChartData.yOfRank(10));
+      final long = HistoryChartData.from([
+        _history(4, '2024-12-01T00:00:00', {'A': 12}),
+      ]);
+      expect(long.minY, HistoryChartData.yOfRank(12));
     });
 
     test('공개 버전이 없으면 비어 있다', () {
@@ -74,7 +79,13 @@ void main() {
     Future<(ProviderContainer, ApiMock)> openHistory(
       WidgetTester tester, {
       required int userId,
+      Object? histories,
     }) async {
+      // web 스크린샷과 같은 384x832.
+      tester.view
+        ..physicalSize = const Size(384, 832)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final (container, api) = await pumpWithApi(
         tester,
         userId: userId,
@@ -82,7 +93,7 @@ void main() {
           api.adapter
             ..onGet(
               '/lists/7/histories',
-              (s) => s.reply(200, fixture('histories')),
+              (s) => s.reply(200, histories ?? fixture('histories')),
             )
             ..onPatch('/histories/2', (s) => s.reply(204, null))
             ..onDelete('/histories/2', (s) => s.reply(204, null));
@@ -106,6 +117,87 @@ void main() {
       expect(chart.data.lineBarsData[1].spots.single.y, -2);
       expect(chart.data.maxY, greaterThan(chart.data.minY));
       expect(find.text('1위'), findsOneWidget);
+    });
+
+    testWidgets('그래프/버전 토글은 오른쪽에 붙은 65px 버튼이고, 내용은 제목이 있는 카드 안에 있다', (
+      tester,
+    ) async {
+      await openHistory(tester, userId: 9);
+
+      final graphTab = tester.getRect(
+        find.byKey(const Key('history.tab.graph')),
+      );
+      final versionTab = tester.getRect(
+        find.byKey(const Key('history.tab.version')),
+      );
+      expect(graphTab.width, 65);
+      expect(versionTab.width, 65);
+      expect(versionTab.left, graphTab.right);
+      expect(versionTab.right, 384 - 25);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('history.title')),
+          matching: find.text('서울 브런치 카페 TOP5'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('아이템 순위 변화'), findsNothing);
+    });
+
+    testWidgets('y 축은 web 처럼 1위~10위 고정 눈금이고 실선 gridline 이다', (tester) async {
+      await openHistory(tester, userId: 9);
+
+      for (var rank = 1; rank <= 10; rank++) {
+        expect(find.text('$rank위'), findsOneWidget);
+      }
+      expect(find.text('11위'), findsNothing);
+      final chart = tester.widget<LineChart>(
+        find.byKey(const Key('history.chart')),
+      );
+      final grid = chart.data.gridData;
+      expect(grid.getDrawingHorizontalLine(-1).dashArray, isNull);
+      expect(grid.checkToShowHorizontalLine(-10), isTrue);
+      expect(grid.checkToShowHorizontalLine(-11), isFalse);
+      // 버전 하나면 점이 가운데 칸에 놓인다.
+      expect(chart.data.minX, -0.5);
+      expect(chart.data.maxX, 0.5);
+    });
+
+    testWidgets('legend 는 한 줄에 안 들어가면 2개씩 페이지로 나누고 ◀ 1/4 ▶ 로 넘긴다', (
+      tester,
+    ) async {
+      const titles = ['데미안', '작별하지 않는다', '불편한 편의점', '아몬드'];
+      const more = ['달러구트 꿈 백화점', '소년이 온다', '급류', '채식주의자'];
+      await openHistory(
+        tester,
+        userId: 9,
+        histories: [
+          {
+            'id': 2,
+            'createdDate': '2024-11-20T14:31:08',
+            'isPublic': true,
+            'items': [
+              for (final (i, t) in [...titles, ...more].indexed)
+                {'id': i + 1, 'rank': i + 1, 'title': t},
+            ],
+          },
+        ],
+      );
+
+      final legend = find.byKey(const Key('history.legend'));
+      Finder inLegend(String text) =>
+          find.descendant(of: legend, matching: find.text(text));
+      expect(inLegend('데미안'), findsOneWidget);
+      expect(inLegend('작별하지 않는다'), findsOneWidget);
+      expect(inLegend('불편한 편의점'), findsNothing);
+      expect(inLegend('1/4'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('history.legend.next')));
+      await tester.pump();
+      expect(inLegend('데미안'), findsNothing);
+      expect(inLegend('불편한 편의점'), findsOneWidget);
+      expect(inLegend('아몬드'), findsOneWidget);
+      expect(inLegend('2/4'), findsOneWidget);
     });
 
     testWidgets('주인은 버전을 공개 토글(PATCH)·삭제(DELETE) 할 수 있다', (tester) async {

@@ -47,10 +47,13 @@ class HistoryChartData {
 
   static int rankOfY(double y) => -y.round();
 
-  /// 1위가 맨 위 (가장 큰 y).
-  double get maxY => yOfRank(1) + 0.3;
+  /// web 은 `vAxis.ticks` 를 1위~10위로 고정한다. 축은 눈금과 데이터를 모두 덮는다.
+  static const tickCount = 10;
 
-  double get minY => yOfRank(maxRank) - 0.3;
+  /// 1위가 맨 위 (가장 큰 y).
+  double get maxY => yOfRank(1);
+
+  double get minY => yOfRank(maxRank > tickCount ? maxRank : tickCount);
 
   /// [series] 의 점. 그 버전에 없는 아이템은 끊어 그린다 ([FlSpot.nullSpot]).
   static List<FlSpot> spotsOf(RankSeries series) => [

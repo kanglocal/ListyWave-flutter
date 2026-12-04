@@ -1049,10 +1049,6 @@
   "@history_version": {
     "description": "web listLocale version"
   },
-  "history_graphTitle": "아이템 순위 변화",
-  "@history_graphTitle": {
-    "description": "web HistoryGraph.tsx chart title"
-  },
   "history_empty": "히스토리가 없어요.",
   "@history_empty": {
     "description": "web listLocale noHistory"

@@ -53,67 +53,135 @@ class _WithdrawScreenState extends ConsumerState<WithdrawScreen> {
       l10n.account_withdrawCheck4,
       l10n.account_withdrawCheck5,
     ];
+    final enabled = _agreed && !_withdrawing;
     return Scaffold(
       appBar: ListyHeader(title: l10n.account_withdrawal),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
+          // web page.css.ts main: padding 30 0.
+          padding: const EdgeInsets.fromLTRB(0, 30, 0, 30),
           children: [
+            // WithdrawalNotice: 가운데 정렬, 사이 18. 로고 원 60, title Header, warning Subtitle red.
+            Center(
+              child: Container(
+                width: 60,
+                height: 60,
+                decoration: const BoxDecoration(
+                  color: AppColors.white,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Image.asset(
+                  'assets/icons/logo_circle_wave.png',
+                  width: 40,
+                  height: 40,
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
             Text(
               l10n.account_withdrawCheck1,
               textAlign: TextAlign.center,
-              style: context.typo.subtitle,
+              style: context.typo.header,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 18),
             Text(
               l10n.account_withdrawCheck2,
               textAlign: TextAlign.center,
-              style: context.typo.label.copyWith(color: AppColors.red),
+              style: context.typo.subtitle.copyWith(color: AppColors.red),
             ),
-            const SizedBox(height: 20),
+            // detailBox: margin 20 30 30 (위는 gap 18 에 더해진다), padding 18 16, Label 150%,
+            // bluegray10, 흰 바탕 radius 20. 줄 사이 gap 8.
             Container(
-              padding: const EdgeInsets.all(16),
+              margin: const EdgeInsets.fromLTRB(30, 38, 30, 30),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
               decoration: BoxDecoration(
-                color: AppColors.bggray,
-                borderRadius: BorderRadius.circular(16),
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (final note in notes)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('•', style: context.typo.label),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(note, style: context.typo.label),
-                          ),
-                        ],
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('•', style: _noteStyle(context)),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(note, style: _noteStyle(context))),
+                      ],
                     ),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
-            CheckboxListTile(
-              key: const Key('withdraw.agree'),
-              value: _agreed,
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-              onChanged: (value) => setState(() => _agreed = value ?? false),
-              title: Text(
-                l10n.account_withdrawMessage,
-                style: context.typo.label,
+            // AgreementConfirmation: 동의 줄 (padding 0 10 22, 아래 1px bluegray8) 과 버튼 사이 42.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: AppColors.bluegray8),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 22),
+                  child: InkWell(
+                    key: const Key('withdraw.agree'),
+                    onTap: () => setState(() => _agreed = !_agreed),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: Checkbox(
+                            value: _agreed,
+                            activeColor: const Color(0xFF3D95FF),
+                            side: const BorderSide(
+                              color: AppColors.bluegray8,
+                              width: 1.5,
+                            ),
+                            onChanged: (value) =>
+                                setState(() => _agreed = value ?? false),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.account_withdrawMessage,
+                            style: context.typo.label.copyWith(
+                              color: AppColors.bluegray10,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-            const SizedBox(height: 16),
-            FilledButton(
-              key: const Key('withdraw.submit'),
-              onPressed: _agreed && !_withdrawing ? _withdraw : null,
-              child: Text(l10n.account_withdraw),
+            const SizedBox(height: 42),
+            // web 이 실제로 쓰는 AgreementConfirmation.css confirmButton: Body, padding 8 32,
+            // radius 50. 활성 blue/white, 비활성 white 바탕 bluegray8 글자.
+            Center(
+              child: FilledButton(
+                key: const Key('withdraw.submit'),
+                onPressed: enabled ? _withdraw : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.blue,
+                  foregroundColor: AppColors.white,
+                  disabledBackgroundColor: AppColors.white,
+                  disabledForegroundColor: AppColors.bluegray8,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 8,
+                  ),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: const StadiumBorder(),
+                  textStyle: context.typo.body,
+                ),
+                child: Text(l10n.account_withdraw),
+              ),
             ),
           ],
         ),
@@ -121,3 +189,6 @@ class _WithdrawScreenState extends ConsumerState<WithdrawScreen> {
     );
   }
 }
+
+TextStyle _noteStyle(BuildContext context) =>
+    context.typo.label.copyWith(height: 1.5, color: AppColors.bluegray10);

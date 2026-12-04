@@ -253,7 +253,6 @@
   "notification_reaction": " reacted to '{title}'.",
   "history_graph": "Graph",
   "history_version": "Version",
-  "history_graphTitle": "Item rank changes",
   "history_empty": "There's no history.",
   "history_rank": "#{rank}",
   "history_nth": "History #{index}",

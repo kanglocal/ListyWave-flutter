@@ -18,7 +18,6 @@ import '../../list_detail/application/list_detail_providers.dart';
 import '../application/history_providers.dart';
 import 'widgets/history_graph.dart';
 import '../../../core/widgets/listy_header.dart';
-import '../../../core/widgets/segmented_control.dart';
 
 enum _HistoryTab { graph, version }
 
@@ -77,27 +76,98 @@ class _ListHistoryScreenState extends ConsumerState<ListHistoryScreen> {
             : context.go(AppRoutes.listDetail(widget.listId)),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+        padding: const EdgeInsets.fromLTRB(0, 35, 0, 40),
         children: [
-          SegmentedControl<_HistoryTab>(
-            expand: true,
-            trackColor: AppColors.white,
-            selectedColor: AppColors.lightblue,
-            segments: [
-              Segment(value: _HistoryTab.graph, label: l10n.history_graph),
-              Segment(value: _HistoryTab.version, label: l10n.history_version),
-            ],
-            selected: _tab,
-            onChanged: (t) => setState(() => _tab = t),
+          // web `navContainer`: 오른쪽 정렬 (paddingRight 25) 된 65px 버튼 두 개.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 0, 25, 0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                _TabButton(
+                  key: const Key('history.tab.graph'),
+                  label: l10n.history_graph,
+                  selected: _tab == _HistoryTab.graph,
+                  onTap: () => setState(() => _tab = _HistoryTab.graph),
+                ),
+                _TabButton(
+                  key: const Key('history.tab.version'),
+                  label: l10n.history_version,
+                  selected: _tab == _HistoryTab.version,
+                  onTap: () => setState(() => _tab = _HistoryTab.version),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 16),
-          if (list != null) Text(list.title, style: context.typo.subtitle),
-          const SizedBox(height: 12),
-          content,
+          // web `contentContainer`: 흰 카드 (margin 20, padding 20, radius 20) 안에 제목과 내용.
+          Container(
+            margin: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  key: const Key('history.title'),
+                  margin: const EdgeInsets.fromLTRB(0, 0, 0, 30),
+                  padding: const EdgeInsets.all(10),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: AppColors.bggray, width: 2),
+                    ),
+                  ),
+                  child: Text(list?.title ?? '', style: context.typo.header),
+                ),
+                content,
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
+}
+
+/// web `navButton` / `activeButton`: 폭 65, padding 10 15, Label 글꼴. 고르면 lightblue 바탕에 blue 글자.
+class _TabButton extends StatelessWidget {
+  const _TabButton({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    child: Material(
+      color: selected ? AppColors.lightblue : AppColors.white,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          width: 65,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: context.typo.label.copyWith(
+              color: selected ? AppColors.blue : AppColors.lightgray,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// web `HistoryVersions.tsx`. 주인은 고른 버전을 공개/비공개로 바꾸거나 지울 수 있다.
