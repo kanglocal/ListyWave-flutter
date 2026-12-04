@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
@@ -208,4 +209,87 @@ void main() {
       expect(upload.headers[Headers.contentTypeHeader], 'image/png');
     },
   );
+
+  testWidgets('web 처럼 소개 글자 수는 흰 박스 안 오른쪽 아래에 있다', (tester) async {
+    await _open(tester);
+
+    Finder whiteBox(Finder of) => find.ancestor(
+      of: of,
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.decoration is BoxDecoration &&
+            (w.decoration! as BoxDecoration).color == const Color(0xFFFFFFFF),
+      ),
+    );
+    final counter = find.byKey(const Key('profile.description.counter'));
+    final field = find.byKey(const Key('profile.description'));
+    final box = whiteBox(counter).first;
+    expect(box, findsOneWidget);
+    expect(whiteBox(field).first.evaluate().single, box.evaluate().single);
+    final boxRect = tester.getRect(box);
+    final counterRect = tester.getRect(counter);
+    // padding 12 14 안에서 오른쪽 끝, 입력칸 아래.
+    expect(counterRect.bottom, closeTo(boxRect.bottom - 12, 0.5));
+    expect(
+      tester.getTopLeft(counter).dy,
+      greaterThan(tester.getRect(field).bottom),
+    );
+    final text = tester.renderObject<RenderParagraph>(
+      find.descendant(of: counter, matching: find.byType(RichText)),
+    );
+    expect(text.textAlign, TextAlign.end);
+  });
+
+  testWidgets('배경 이미지는 4열 grid (gap 8, 높이 47), 프로필 이미지는 한 줄 원 (30~50)', (
+    tester,
+  ) async {
+    await _open(tester);
+
+    final upload = find.byKey(const Key('profile.background.upload'));
+    final first = find.byKey(const Key('profile.background.background_1'));
+    final second = find.byKey(const Key('profile.background.background_2'));
+    final uploadRect = tester.getRect(upload);
+    final firstRect = tester.getRect(first);
+    final secondRect = tester.getRect(second);
+    expect(uploadRect.height, 47);
+    expect(uploadRect.width, lessThanOrEqualTo(85));
+    // 같은 행, 열 간격은 (박스 안쪽 폭 - 3×8) / 4 + 8.
+    expect(firstRect.top, uploadRect.top);
+    expect(secondRect.top, uploadRect.top);
+    final row = tester.getRect(
+      find.ancestor(of: upload, matching: find.byType(Row)).first,
+    );
+    final cell = (row.width - 3 * 8) / 4;
+    expect(firstRect.left - uploadRect.left, closeTo(cell + 8, 0.01));
+    expect(secondRect.left - firstRect.left, closeTo(cell + 8, 0.01));
+
+    final profileUpload = tester.getRect(
+      find.byKey(const Key('profile.profile.upload')),
+    );
+    expect(profileUpload.width, profileUpload.height);
+    expect(profileUpload.width, inInclusiveRange(30, 50));
+  });
+
+  testWidgets('저장 버튼은 web BlueButton 처럼 비활성이면 회색, 바꾸면 파란 pill 이다', (
+    tester,
+  ) async {
+    await _open(tester);
+
+    Color? background() {
+      final button = tester.widget<TextButton>(
+        find.byKey(const Key('profile.save')),
+      );
+      final states = {if (button.onPressed == null) WidgetState.disabled};
+      return button.style!.backgroundColor!.resolve(states);
+    }
+
+    expect(background(), const Color(0xFFB6BBBF));
+    await tester.enterText(
+      find.byKey(const Key('profile.description')),
+      '새 소개',
+    );
+    await tester.pump();
+    expect(background(), const Color(0xFF3D95FF));
+  });
 }

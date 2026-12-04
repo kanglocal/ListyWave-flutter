@@ -48,15 +48,20 @@ class TopicsScreen extends ConsumerWidget {
           onRefresh: () => ref.read(topicsProvider.notifier).refresh(),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+            // web page.css.ts body: padding 16 16 120, 사이 12. title Subtitle black,
+            // subtitle Body bluegray8 + 아래 15.
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
             children: [
-              Text(l10n.topics_title, style: context.typo.header),
-              const SizedBox(height: 8),
+              Text(
+                l10n.topics_title,
+                style: context.typo.subtitle.copyWith(color: AppColors.black),
+              ),
+              const SizedBox(height: 12),
               Text(
                 l10n.topics_subtitle,
-                style: context.typo.label.copyWith(color: AppColors.gray),
+                style: context.typo.body.copyWith(color: AppColors.bluegray8),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 27),
               if (page.items.isEmpty) NoDataView(message: l10n.topics_empty),
               for (final topic in page.items) _TopicBox(topic: topic),
               if (page.isLoadingMore)
@@ -72,14 +77,63 @@ class TopicsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: const ListyHeader(),
-      body: body,
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('topics.request'),
-        backgroundColor: AppColors.blue,
-        foregroundColor: AppColors.white,
-        onPressed: () => _request(context, ref),
-        label: Text(l10n.topics_request),
+      body: Stack(
+        children: [
+          Positioned.fill(child: body),
+          // web gradientOverlay: 아래 113 을 흰색으로 흐리게 덮는다 (터치는 통과).
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 113,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // web floatingBox: 아래 49, 폭 100% - 32 (최대 398), padding 16 10, radius 18,
+          // BodyBold 흰 글자, blue 바탕.
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 49,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 398),
+                child: Material(
+                  color: AppColors.blue,
+                  borderRadius: BorderRadius.circular(18),
+                  child: InkWell(
+                    key: const Key('topics.request'),
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: () => _request(context, ref),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 16,
+                      ),
+                      child: Center(
+                        child: Text(
+                          l10n.topics_request,
+                          style: context.typo.bodyBold.copyWith(
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

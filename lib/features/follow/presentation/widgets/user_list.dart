@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../app/router.dart';
 import '../../../../core/l10n/gen/app_localizations.dart';
 import '../../../../core/models/user_profile_type.dart';
+import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/typography.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/no_data.dart';
@@ -35,31 +37,45 @@ class FollowUserListScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget body = switch (users) {
       (users: final list?, error: _) when list.isEmpty => ListView(
-        children: [NoDataView(message: emptyMessage)],
+        padding: _listPadding,
+        children: [
+          _FollowCard(children: [NoDataView(message: emptyMessage)]),
+        ],
       ),
-      (users: final list?, error: _) => ListView.builder(
+      (users: final list?, error: _) => ListView(
         key: const Key('follow.list'),
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        itemCount: list.length,
-        itemBuilder: (context, index) => FollowUserTile(
-          user: list[index],
-          trailing: trailingBuilder?.call(list[index]),
-        ),
+        padding: _listPadding,
+        children: [
+          _FollowCard(
+            children: [
+              for (final user in list)
+                FollowUserTile(
+                  user: user,
+                  trailing: trailingBuilder?.call(user),
+                ),
+            ],
+          ),
+        ],
       ),
       (users: null, error: final error?) => ListView(
         children: [ErrorView(error: error, onRetry: onRetry)],
       ),
       _ => Skeletonizer(
         child: ListView(
+          padding: _listPadding,
           children: [
-            for (var i = 0; i < 6; i++)
-              FollowUserTile(
-                user: UserProfileType(
-                  id: i,
-                  profileImageUrl: null,
-                  nickname: 'nickname',
-                ),
-              ),
+            _FollowCard(
+              children: [
+                for (var i = 0; i < 6; i++)
+                  FollowUserTile(
+                    user: UserProfileType(
+                      id: i,
+                      profileImageUrl: null,
+                      nickname: 'nickname',
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
       ),
@@ -80,6 +96,38 @@ class FollowUserListScaffold extends StatelessWidget {
 /// 화면이 그릴 값: 목록(받았으면) 과 오류(실패했으면).
 typedef FollowUsersValue = ({List<UserProfileType>? users, Object? error});
 
+/// web `UserList.css.ts` container: 흰 카드, 바깥 8 16, 안 12, radius 20, 항목 사이 16.
+const _listPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
+
+class _FollowCard extends StatelessWidget {
+  const _FollowCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) const SizedBox(height: 16),
+              children[i],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// web `UserItem`: 40 프로필 + 12 + 닉네임 BodyBold, 오른쪽 버튼.
 class FollowUserTile extends StatelessWidget {
   const FollowUserTile({super.key, required this.user, this.trailing});
 
@@ -89,16 +137,33 @@ class FollowUserTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-      leading: UserProfileImage(
-        src: user.profileImageUrl,
-        size: 40,
-        semanticLabel: l10n.user_profileImageAlt,
-      ),
-      title: Text(user.nickname, style: context.typo.bodyBold),
-      trailing: trailing,
-      onTap: () => context.push(AppRoutes.myList('${user.id}')),
+    return Row(
+      children: [
+        Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => context.push(AppRoutes.myList('${user.id}')),
+            child: Row(
+              children: [
+                UserProfileImage(
+                  src: user.profileImageUrl,
+                  size: 40,
+                  semanticLabel: l10n.user_profileImageAlt,
+                ),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Text(
+                    user.nickname,
+                    style: context.typo.bodyBold,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        ?trailing,
+      ],
     );
   }
 }
