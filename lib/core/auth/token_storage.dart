@@ -56,10 +56,18 @@ class TokenStorage {
     await (await _prefs).setInt(_userIdKey, userId);
   }
 
-  Future<void> saveAccessToken(String accessToken) async {
+  /// `/auth/token` 결과. 서버가 새 refresh token 도 주면 함께 바꾼다 (쓰는 동안 로그인 유지).
+  Future<void> saveAccessToken(
+    String accessToken, {
+    String? refreshToken,
+  }) async {
     _accessToken = accessToken;
     _loaded = true;
     await _secure.write(key: _accessTokenKey, value: accessToken);
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      _refreshToken = refreshToken;
+      await _secure.write(key: _refreshTokenKey, value: refreshToken);
+    }
   }
 
   Future<void> clear() async {

@@ -84,8 +84,12 @@ class RefreshInterceptor extends Interceptor {
             ),
           );
           final accessToken = response.data?['accessToken'];
+          final newRefreshToken = response.data?['refreshToken'];
           if (accessToken is String && accessToken.isNotEmpty) {
-            await _storage.saveAccessToken(accessToken);
+            await _storage.saveAccessToken(
+              accessToken,
+              refreshToken: newRefreshToken is String ? newRefreshToken : null,
+            );
             token = accessToken;
           }
         }

@@ -65,6 +65,66 @@ void main() {
     expect(secure['accessToken'], 'at-new');
   });
 
+  test('/auth/token 이 새 refresh token 도 주면 저장해서 다음 갱신에 쓴다', () async {
+    final secure = {'accessToken': 'at-old', 'refreshToken': 'rt-old'};
+    final container = createTestContainer(secure: secure);
+    addTearDown(container.dispose);
+    final api = ApiMock(container);
+    api.adapter
+      ..onGet(
+        '/alarms',
+        (s) => s.reply(401, _expired),
+        headers: {'Authorization': 'Bearer at-old'},
+      )
+      ..onGet(
+        '/alarms',
+        (s) => s.reply(200, {'ok': true}),
+        headers: {'Authorization': 'Bearer at-new'},
+      )
+      ..onGet(
+        '/auth/token',
+        (s) =>
+            s.reply(200, {'accessToken': 'at-new', 'refreshToken': 'rt-new'}),
+        headers: {'Authorization': 'Bearer rt-old'},
+      );
+
+    await container.read(dioProvider).get<Map<String, dynamic>>('/alarms');
+
+    expect(secure['accessToken'], 'at-new');
+    expect(secure['refreshToken'], 'rt-new');
+    expect(
+      await container.read(tokenStorageProvider).readRefreshToken(),
+      'rt-new',
+    );
+  });
+
+  test('/auth/token 이 refresh token 을 주지 않으면 원래 것을 그대로 둔다 (예전 서버)', () async {
+    final secure = {'accessToken': 'at-old', 'refreshToken': 'rt'};
+    final container = createTestContainer(secure: secure);
+    addTearDown(container.dispose);
+    final api = ApiMock(container);
+    api.adapter
+      ..onGet(
+        '/alarms',
+        (s) => s.reply(401, _expired),
+        headers: {'Authorization': 'Bearer at-old'},
+      )
+      ..onGet(
+        '/alarms',
+        (s) => s.reply(200, {'ok': true}),
+        headers: {'Authorization': 'Bearer at-new'},
+      )
+      ..onGet(
+        '/auth/token',
+        (s) => s.reply(200, {'accessToken': 'at-new'}),
+        headers: {'Authorization': 'Bearer rt'},
+      );
+
+    await container.read(dioProvider).get<Map<String, dynamic>>('/alarms');
+
+    expect(secure['refreshToken'], 'rt');
+  });
+
   test('body 없는 401 (MalformedJwtException) 도 refresh 한다', () async {
     final container = createTestContainer(
       secure: {'accessToken': 'at-bad', 'refreshToken': 'rt'},
