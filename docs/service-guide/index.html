@@ -292,9 +292,9 @@
     <tr><td>토큰</td><td>access 30분, refresh 14일. 앱은 <code>/auth/token</code> 이 새 refresh token 도 줘서 14일 동안 안 쓸 때만 다시 로그인</td><td><code>application.yml</code></td></tr>
   </table>
 
-  <h3>알려진 문제 <small style="font-size:13px;color:var(--sub)">(이 문서를 만들며 로컬 서버에서 확인)</small></h3>
-  <div class="bug"><b>① 리스트를 만들 때 넣은 콜라보레이터가 저장되지 않음</b> — <code>POST /lists</code> 에 <code>collaboratorIds:[2]</code> 를 보내도 상세의 <code>collaborators</code> 가 <code>[]</code> 이고, 지정한 회원이 비공개 리스트를 열면 403. 수정(<code>PATCH</code>)할 때만 저장됨. 원인: <code>ListService.listCreate</code>(<code>ListService.java:88-115</code>)에서 Collaborator 저장 코드가 빠짐 (커밋 <code>954b943</code>).</div>
-  <div class="bug"><b>② "익명으로 요청하기"가 저장되지 않음</b> — 주제 요청 시 <code>isAnonymous:true</code> 를 보내도 <code>TopicCreateRequest.toEntity</code> 가 값을 넘기지 않아 요청 주제·관리자 화면에 닉네임이 그대로 보임 (EX-02 ③, AD-07 ②). 개인정보 노출 성격.</div>
+  <h3>고친 문제 <small style="font-size:13px;color:var(--sub)">(이 문서를 만들며 찾아 서버 <code>dev</code> <code>9043b47</code> 에서 고침 — 실서버는 배포 후 반영. 캡처는 고치기 전 상태)</small></h3>
+  <div class="bug"><b>① 리스트를 만들 때 넣은 콜라보레이터가 저장되지 않음 → 고침</b> — <code>POST /lists</code> 의 <code>collaboratorIds</code> 가 저장되지 않아 상세의 <code>collaborators</code> 가 <code>[]</code> 이고, 지정한 회원이 비공개 리스트를 열면 403 이었음 (커밋 <code>954b943</code> 에서 저장 코드가 빠짐). 이제 차단 관계를 검사한 뒤 저장하고, 생성·수정으로 새로 추가된 콜라보레이터에게 <b>COLLABORATOR 초대 알림</b>을 보냄 (알림도 그동안 보내지 않고 있었음).</div>
+  <div class="bug"><b>② "익명으로 요청하기"가 저장되지 않음 → 고침</b> — <code>TopicCreateRequest.toEntity</code> 가 <code>isAnonymous</code> 를 넘기지 않아 익명 요청에도 닉네임이 보였음 (EX-02 ③, AD-07 ②). 고치기 전에 이미 저장된 요청은 익명 여부가 남아 있지 않아 되살릴 수 없음.</div>
   <div class="note">그 밖에 코드에서 본 것: <code>PATCH /alarms/{id}</code> 가 본인 알림인지 검사하지 않음 (<code>AlarmService.java:134-137</code>) · 인터셉터 허용 목록 일부가 실제 경로·method 와 다름 · 로컬에는 Elasticsearch 가 없어 검색의 "리스터" 결과가 0건 (EX-01).</div>
 
   <h3>용어집</h3>
@@ -395,7 +395,7 @@ const GROUPS = [
    app:A+'search/presentation/search_screen.dart', web:W+'search/page.tsx', rel:['LS-01','US-01']},
   {id:'EX-02', name:'요청 주제', route:'/topics', auth:['guest','user'],
    shots:[{img:'EX-02', marks:[[10,118],[10,232],[352,288],[30,744]]}],
-   desc:[['"이 리스트 만들어 주세요!" 안내'],['주제 카드 — 카테고리·제목·소개. 누르면 그 제목으로 LS-09'],['요청자 닉네임 (익명 요청이면 「익명」이어야 하지만, 서버 버그로 닉네임이 보임 → 부록 알려진 문제 ②)'],['주제 요청하기 — 로그인 필요. 시트에서 카테고리·익명·제목(30자)·소개(200자) 입력 후 "요청 보내기"']],
+   desc:[['"이 리스트 만들어 주세요!" 안내'],['주제 카드 — 카테고리·제목·소개. 누르면 그 제목으로 LS-09'],['요청자 닉네임 (익명 요청이면 「익명」이어야 하지만, 캡처 당시 서버 버그로 닉네임이 보임 → 부록 고친 문제 ②)'],['주제 요청하기 — 로그인 필요. 시트에서 카테고리·익명·제목(30자)·소개(200자) 입력 후 "요청 보내기"']],
    api:['GET /topics?size&cursorId','POST /topics {categoryKorName,title,description,isAnonymous}'],
    ex:['「아직 요청된 주제가 없어요.」','관리자가 노출한 주제만 보임 (AD-07)','완료 dialog 「주제요청이 완료됐어요. 빠르게 검토할게요 :)」'],
    app:A+'topics/presentation/topics_screen.dart, widgets/topic_request_sheet.dart', web:W+'topics/page.tsx', rel:['LS-09','AD-07']},
@@ -456,7 +456,7 @@ const GROUPS = [
    shots:[{img:'LS-09', marks:[[28,72],[350,72],[10,206],[10,310],[10,480]]}],
    desc:[['취소'],['다음 — 필수 항목을 채워야 활성. 3단계: 기본 정보 → 아이템 → 설정 (LS-10 과 같은 폼)'],['타이틀 (필수, 30자 카운터)'],['소개 (200자)'],['카테고리 (필수)']],
    api:['GET /categories','POST /lists','POST /lists/upload-url → PUT(presigned) → POST /lists/upload-complete (아이템 이미지)','GET /users?search= (콜라보레이터 검색)'],
-   ex:['「⚠️ 아이템은 최소 3개가 필요해요.」','「중복된 아이템이 있어요🥲」','「사진이 너무 커요. 50MB 이하 사진을 넣어주세요.🥹」','이미지 업로드 실패 시 리스트는 만들어지고 상세로 이동','콜라보레이터 저장 버그 → 부록 알려진 문제 ①','완료 → LS-01'],
+   ex:['「⚠️ 아이템은 최소 3개가 필요해요.」','「중복된 아이템이 있어요🥲」','「사진이 너무 커요. 50MB 이하 사진을 넣어주세요.🥹」','이미지 업로드 실패 시 리스트는 만들어지고 상세로 이동','콜라보레이터로 추가된 회원에게 초대 알림 (생성 시 저장 누락 버그는 부록 고친 문제 ①)','완료 → LS-01'],
    app:A+'list_editor/presentation/list_create_screen.dart, list_editor_form.dart', web:W+'list/create/page.tsx', rel:['LS-01','HM-01','EX-02']},
   {id:'LS-10', name:'리스트 수정 (3단계 폼)', route:'/list/:listId/edit', auth:['owner'],
    shots:[{img:'LS-10a', cap:'1단계 기본 정보', marks:[[128,72],[300,267]]},
@@ -604,7 +604,7 @@ const GROUPS = [
    app:'앱에 없음 (앱은 GET /categories 로 받아 씀)', web:W+'admin/categories/page.tsx', rel:['LS-09','EX-01']},
   {id:'AD-07', name:'요청 주제 관리', route:'/admin/topics', auth:['admin'],
    shots:[{img:'AD-07', marks:[[250,78],[688,139],[772,139],[882,139]]}],
-   desc:[['요청 주제 표 — 일시 · 카테고리 · 주제&소개 · 요청자 · 닉네임'],['닉네임 — 익명 요청이면 "닉네임(익명 요청)"이어야 하지만 버그로 표시되지 않음 (부록 ②)'],['수정하기 — 제목·카테고리 수정'],['공개 / 비공개 — 공개한 주제만 EX-02·홈에 보임']],
+   desc:[['요청 주제 표 — 일시 · 카테고리 · 주제&소개 · 요청자 · 닉네임'],['닉네임 — 익명 요청이면 "닉네임(익명 요청)"이어야 하지만 캡처 당시 버그로 표시되지 않음 (부록 고친 문제 ②)'],['수정하기 — 제목·카테고리 수정'],['공개 / 비공개 — 공개한 주제만 EX-02·홈에 보임']],
    api:['GET /admin/topics?cursorId&size','PUT /admin/topics/{id} {isExposed,categoryCode,title}'],
    ex:['무한 스크롤 (cursor)'],
    app:'앱에 없음', web:W+'admin/topics/page.tsx', rel:['EX-02']},
