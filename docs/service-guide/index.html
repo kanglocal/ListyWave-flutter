@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/logo.png">
+<title>ListyWave 앱 서비스 소개 · 화면설계서</title>
+<style>
+  :root{
+    --blue:#3D7BE0; --blue2:#5C9DFF; --sky:#EAF3FF; --ink:#1F2937; --sub:#5B6472; --line:#E3E8EF;
+    --bg:#F5F7FB; --card:#fff; --red:#E5484D; --mk:#E5484D;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:15px}
+  a{color:var(--blue)}
+  code{background:#EEF2F7;border-radius:4px;padding:1px 5px;font-size:.88em;word-break:break-all}
+  header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  header.top .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 20px}
+  header.top img{width:30px;height:30px}
+  header.top b{font-size:17px}
+  header.top nav{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-size:14px}
+  header.top nav a{text-decoration:none;color:var(--sub)}
+  header.top nav a:hover{color:var(--blue)}
+  main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+  section{margin:44px 0}
+  h2{font-size:26px;margin:0 0 6px}
+  h2 small{font-size:14px;color:var(--sub);font-weight:500;margin-left:8px}
+  h3{font-size:19px;margin:28px 0 10px}
+  .lead{color:var(--sub);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#F0F4FA;font-weight:600}
+  td.o{color:#1A7F37;font-weight:700;text-align:center} td.x{color:#B42318;text-align:center} td.c{text-align:center}
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;background:linear-gradient(135deg,#EAF3FF,#F7FBFF);border:1px solid var(--line);border-radius:24px;padding:36px}
+  .hero h1{font-size:38px;line-height:1.25;margin:0 0 14px}
+  .hero h1 em{font-style:normal;color:var(--blue)}
+  .hero p{color:var(--sub);margin:0 0 10px}
+  .hero .phones{display:flex;gap:14px;justify-content:center}
+  .hero .phones img{width:46%;max-width:230px;border-radius:22px;box-shadow:0 10px 30px rgba(30,60,120,.18)}
+  @media(max-width:900px){.hero{grid-template-columns:1fr}}
+  .pill{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--sub);margin:2px 4px 2px 0}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:900px){.steps{grid-template-columns:1fr}}
+  .step{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+  .step .no{display:inline-block;background:var(--blue);color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}
+  .step h4{margin:8px 0 4px;font-size:17px}
+  .step p{margin:0 0 12px;color:var(--sub);font-size:14px}
+  .step img{width:70%;max-width:220px;border-radius:16px;border:1px solid var(--line)}
+  .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:900px){.feat{grid-template-columns:1fr}}
+  .feat .card h4{margin:0 0 6px;font-size:16px}
+  .feat .card p{margin:0;color:var(--sub);font-size:14px}
+  .feat .ico{font-size:22px}
+  /* tree */
+  .tree ul{list-style:none;margin:0;padding-left:18px;border-left:2px solid #D6E2F5}
+  .tree>ul{border:none;padding-left:0}
+  .tree li{margin:4px 0;position:relative}
+  .tree li span.n{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:14px}
+  .tree li span.n b{color:var(--blue)}
+  .tree li span.p{font-size:12px;color:var(--sub);margin-left:6px}
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+  .flow .f{flex:1 1 150px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+  .flow .f b{display:block;color:var(--blue);font-size:13px}
+  .flow .ar{align-self:center;color:#9AB;font-size:20px}
+  .arch{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:start}
+  @media(max-width:900px){.arch{grid-template-columns:1fr}}
+  .arch .box{background:#fff;border:2px solid #D6E2F5;border-radius:14px;padding:14px}
+  .arch .box h4{margin:0 0 6px}
+  .arch .box ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--sub)}
+  /* spec cards */
+  .toc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+  .toc a{font-size:13px;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px;color:var(--ink)}
+  .toc a b{color:var(--blue)}
+  .group-h{margin:40px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--blue);font-size:20px}
+  .spec{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;scroll-margin-top:70px}
+  .spec .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:12px}
+  .spec .id{background:var(--blue);color:#fff;font-weight:700;border-radius:8px;padding:2px 9px;font-size:14px}
+  .spec .nm{font-size:19px;font-weight:700}
+  .spec .rt{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--sub)}
+  .spec .body{display:grid;grid-template-columns:minmax(0,auto) 1fr;gap:22px}
+  .spec.pc .body{grid-template-columns:1fr}
+  @media(max-width:900px){.spec .body{grid-template-columns:1fr}}
+  .shots{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+  .shotwrap{width:270px}
+  .spec.pc .shotwrap{width:100%;max-width:960px}
+  .shotwrap .cap{font-size:12.5px;color:var(--sub);margin:4px 0 0;text-align:center}
+  .shot{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;line-height:0}
+  .shot img{width:100%;height:auto;display:block}
+  .mk{position:absolute;transform:translate(-50%,-50%);min-width:20px;height:20px;border-radius:10px;background:var(--mk);color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center;padding:0 5px;box-shadow:0 0 0 2px #fff,0 2px 5px rgba(0,0,0,.3);pointer-events:none}
+  .spec.pc .mk{min-width:24px;height:24px;border-radius:12px;font-size:13px;line-height:24px}
+  .desc ol.marks{margin:0 0 12px;padding:0;list-style:none}
+  .desc ol.marks li{display:flex;gap:8px;margin:5px 0;font-size:14.5px}
+  .desc ol.marks li .b{flex:0 0 auto;min-width:20px;height:20px;border-radius:10px;background:var(--mk);color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center;padding:0 5px;margin-top:2px}
+  .desc .sub-h{font-size:13px;font-weight:700;color:var(--blue);margin:12px 0 4px}
+  .meta{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;font-size:14px;border-top:1px dashed var(--line);padding-top:10px;margin-top:6px}
+  .meta dt{color:var(--sub);font-weight:600}
+  .meta dd{margin:0}
+  .meta dd ul{margin:0;padding-left:16px}
+  .auth{display:inline-block;border-radius:6px;padding:0 7px;font-size:12.5px;font-weight:700;margin-right:4px}
+  .a-guest{background:#E8F5E9;color:#1A7F37}.a-user{background:#E8F0FE;color:#1D4ED8}.a-owner{background:#FFF4E5;color:#B45309}.a-admin{background:#FDECEC;color:#B42318}
+  .note{background:#FFF8E6;border:1px solid #F5DFA6;border-radius:12px;padding:10px 14px;font-size:14px}
+  .bug{background:#FDECEC;border:1px solid #F5C2C0;border-radius:12px;padding:10px 14px;font-size:14px;margin:8px 0}
+  /* contact sheet */
+  #sheet{display:none}
+  body.sheet-mode #sheet{display:block}
+  body.sheet-mode main>section:not(#sheet){display:none}
+  #sheet .grid-s{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  #sheet .grid-s .it{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+  #sheet .grid-s .it.pc{grid-column:span 3}
+  #sheet .grid-s .it p{margin:4px 0 0;font-size:12px;text-align:center}
+  #sheet .shot .mk{min-width:16px;height:16px;line-height:16px;font-size:10px;border-radius:8px}
+  .btn{display:inline-block;border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:10px;padding:5px 12px;font-size:13px;cursor:pointer;text-decoration:none}
+  footer{color:var(--sub);font-size:13px;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <img src="img/logo.png" alt="ListyWave 로고"><b>ListyWave 앱 서비스 가이드</b>
+  <nav>
+    <a href="#intro">A. 소개</a><a href="#structure">B. 서비스 구조</a><a href="#screens">C. 화면설계서</a><a href="#appendix">D. 부록</a>
+    <a href="#" id="sheetToggle" class="btn">번호 모아 보기</a>
+  </nav>
+</div></header>
+
+<main>
+<!-- ================= A. 소개 ================= -->
+<section id="intro">
+  <div class="hero">
+    <div>
+      <span class="pill">협업자·개발자용</span><span class="pill">Flutter 앱 기준</span><span class="pill">2026-12-22 로컬 시드 캡처</span>
+      <h1>파도처럼 흐르는<br><em>나의 취향 기록</em>, 리스티웨이브</h1>
+      <p><b>한 줄 정의</b>: 좋아하는 것을 <b>1위부터 순위 리스트</b>(아이템 3~10개)로 기록하고, 공유하고, 취향이 비슷한 사람의 리스트를 발견하는 SNS 입니다.</p>
+      <p>이 문서는 Flutter 앱(<code>/Users/khj/Projects/ListyWave-app</code>)의 화면과 동작을 설명합니다. 웹(Next.js)과 경로·API 가 같고, 관리자 화면만 웹에 있습니다.</p>
+      <p style="font-size:13px">권한·API·정책은 모두 코드에서 확인했고, 확인하지 못한 곳은 <b>미확인</b>이라고 적었습니다.</p>
+    </div>
+    <div class="phones"><img src="img/HM-01a.jpg" alt="홈 화면"><img src="img/LS-01a.jpg" alt="리스트 상세 화면"></div>
+  </div>
+
+  <h3>이렇게 써요</h3>
+  <div class="steps">
+    <div class="step"><span class="no">STEP 1</span><h4>순위로 기록해요</h4><p>제목·카테고리를 정하고 아이템을 3~10개 넣으면, 넣은 순서가 곧 순위예요.</p><img src="img/LS-10b.jpg" alt="아이템 입력 화면"></div>
+    <div class="step"><span class="no">STEP 2</span><h4>공유하고 반응받아요</h4><p>링크·카카오톡·이미지로 공유하고, 반응·댓글·콜렉트로 이야기를 나눠요.</p><img src="img/LS-06.jpg" alt="댓글 화면"></div>
+    <div class="step"><span class="no">STEP 3</span><h4>취향으로 파도타기</h4><p>검색·추천 리스터·요청 주제로 취향이 비슷한 사람을 찾아 팔로우해요.</p><img src="img/EX-01.jpg" alt="검색 화면"></div>
+  </div>
+
+  <h3>강점 기능</h3>
+  <div class="feat">
+    <div class="card"><div class="ico">🏆</div><h4>순위 리스트</h4><p>아이템 3~10개, 순서가 곧 순위. 아이템마다 설명·이미지·링크(유튜브 임베드)를 붙여요.</p></div>
+    <div class="card"><div class="ico">📈</div><h4>자동 히스토리</h4><p>리스트를 고칠 때마다 버전이 쌓여, 순위 변화를 그래프와 버전별로 볼 수 있어요.</p></div>
+    <div class="card"><div class="ico">🤝</div><h4>콜라보 리스트</h4><p>최대 20명을 콜라보레이터로 지정하면, 비공개 리스트도 함께 보고 댓글을 달 수 있어요.</p></div>
+    <div class="card"><div class="ico">📁</div><h4>콜렉트 · 반응</h4><p>남의 리스트를 폴더에 모으고(콜렉트), 멋져요·공감해요·고마워요로 반응해요.</p></div>
+    <div class="card"><div class="ico">💡</div><h4>요청 주제</h4><p>"이 리스트 만들어 주세요" 요청을 모아 보여주고, 누르면 그 제목으로 바로 작성해요.</p></div>
+    <div class="card"><div class="ico">🖼️</div><h4>이미지로 저장 · 공유</h4><p>리스트를 카드 이미지로 갤러리에 저장하거나 카카오톡·다른 앱으로 공유해요 (앱 전용 이미지 저장).</p></div>
+  </div>
+</section>
+
+<!-- ================= B. 서비스 구조 ================= -->
+<section id="structure">
+  <h2>B. 서비스 구조</h2>
+  <p class="lead">메뉴 구조, 핵심 사용자 흐름, 권한 단계, 시스템 구성입니다.</p>
+
+  <h3>메뉴 구조도 <small style="font-size:13px;color:var(--sub)">(하단 탭: 홈 · 리스트 작성(+) · 내 피드)</small></h3>
+  <div class="grid g2">
+    <div class="card tree"><ul>
+      <li><span class="n"><b>홈</b> HM-01</span><span class="p">/</span>
+        <ul>
+          <li><span class="n">추천 · 최신 · 팔로잉 탭</span></li>
+          <li><span class="n">검색 EX-01</span><span class="p">/search</span></li>
+          <li><span class="n">요청 주제 EX-02</span><span class="p">/topics</span></li>
+          <li><span class="n">알림 NT-01</span><span class="p">/notification</span>
+            <ul><li><span class="n">공지 상세 NT-03 → 목록 NT-02</span><span class="p">/notice</span></li></ul></li>
+          <li><span class="n">리스트 상세 LS-01</span><span class="p">/list/:id</span>
+            <ul>
+              <li><span class="n">더보기·관리 LS-02 · 공유 LS-03 · 이미지 저장 LS-04</span></li>
+              <li><span class="n">콜렉트 LS-05 · 댓글 LS-06 · 신고 LS-07 · 차단 LS-08</span></li>
+              <li><span class="n">수정 LS-10</span><span class="p">/list/:id/edit</span></li>
+              <li><span class="n">히스토리 LS-11</span><span class="p">/list/:id/history</span></li>
+            </ul></li>
+        </ul></li>
+      <li><span class="n"><b>리스트 작성(+)</b> LS-09</span><span class="p">/list/create</span></li>
+    </ul></div>
+    <div class="card tree"><ul>
+      <li><span class="n"><b>내 피드</b> US-01</span><span class="p">/user/:id/mylist</span>
+        <ul>
+          <li><span class="n">콜라보 리스트 US-02</span><span class="p">/user/:id/collabolist</span></li>
+          <li><span class="n">팔로워 US-03 · 팔로잉 US-04</span></li>
+          <li><span class="n">콜렉션 CO-01 → 폴더 CO-02</span><span class="p">/collection/:folderId</span></li>
+          <li><span class="n">설정 AC-01</span><span class="p">/account</span>
+            <ul><li><span class="n">프로필 설정 AC-02 · 차단한 사용자 AC-03 · 회원탈퇴 AC-04</span></li></ul></li>
+        </ul></li>
+      <li><span class="n"><b>시작</b></span>
+        <ul><li><span class="n">인트로 ST-01 · 로그인 ST-02 · 온보딩 ST-03 · 탈퇴 회원 안내 ST-04</span></li></ul></li>
+      <li><span class="n"><b>예외</b></span><ul><li><span class="n">삭제·비공개 리스트 ER-01 · 없는 페이지 ER-02</span></li></ul></li>
+      <li><span class="n"><b>관리자(웹 PC)</b> AD-01~09</span><span class="p">/admin/*</span></li>
+    </ul></div>
+  </div>
+
+  <h3>핵심 사용자 흐름 — 리스트를 만들어 공유하기까지</h3>
+  <div class="flow">
+    <div class="f"><b>1. 로그인</b>카카오(Android·iOS) 또는 Apple(iOS). 첫 가입이면 온보딩에서 닉네임·첫 리스트 <small>(ST-02→ST-03)</small></div><div class="ar">→</div>
+    <div class="f"><b>2. 리스트 작성</b>하단 + → 기본 정보 → 아이템 3~10개 → 태그·콜라보·배경·공개 <small>(LS-09·LS-10)</small></div><div class="ar">→</div>
+    <div class="f"><b>3. 상세에서 공유</b>링크 복사·카카오톡·다른 앱, 또는 이미지로 저장 <small>(LS-01·LS-03·LS-04)</small></div><div class="ar">→</div>
+    <div class="f"><b>4. 반응 받기</b>다른 사람이 반응·댓글·콜렉트 → 작성자에게 알림 <small>(LS-06·NT-01)</small></div><div class="ar">→</div>
+    <div class="f"><b>5. 고치면 히스토리</b>순위를 바꾸면 버전이 쌓이고 그래프로 보여요 <small>(LS-10·LS-11)</small></div>
+  </div>
+
+  <h3>권한 단계</h3>
+  <p class="lead" style="margin-bottom:8px">서버 검사 기준입니다 (<code>AuthorizationInterceptor</code>, <code>@Auth</code> resolver, 서비스 계층 owner 검사). 앱 라우터 가드는 <code>/start-listy</code>, <code>/list/create</code>, <code>/notification</code>, <code>/account/*</code>, <code>/collection/*</code> 에만 있고 (<code>lib/app/router.dart:67-75</code>), 나머지 로그인 필요 동작은 그 자리에서 로그인 시트를 띄웁니다 (<code>lib/core/auth/require_login.dart:18</code>).</p>
+  <table>
+    <tr><th>할 수 있는 일</th><th>비로그인</th><th>로그인</th><th>작성자</th><th>콜라보레이터</th><th>관리자</th></tr>
+    <tr><td>공개 리스트·댓글·공개 히스토리·프로필·팔로워 보기</td><td class="o">O</td><td class="o">O</td><td class="o">O</td><td class="o">O</td><td class="c">관리자 화면에서</td></tr>
+    <tr><td>비공개 리스트·댓글 보기</td><td class="x">X</td><td class="x">X</td><td class="o">O</td><td class="o">O</td><td class="c">목록·댓글 조회</td></tr>
+    <tr><td>비공개 히스토리 보기</td><td class="x">X</td><td class="x">X</td><td class="o">O</td><td class="x">X</td><td class="c">—</td></tr>
+    <tr><td>리스트 만들기</td><td class="x">X</td><td class="o">O</td><td class="c">—</td><td class="c">—</td><td class="c">—</td></tr>
+    <tr><td>리스트 수정(아이템·콜라보 포함)·삭제·공개 전환, 히스토리 공개 전환·삭제</td><td class="x">X</td><td class="x">X</td><td class="o">O</td><td class="x">X</td><td class="c">리스트 숨김/공개만</td></tr>
+    <tr><td>댓글·답글 쓰기</td><td class="x">X</td><td class="o">O</td><td class="o">O</td><td class="o">O</td><td class="c">—</td></tr>
+    <tr><td>댓글·답글 수정·삭제</td><td class="x">X</td><td class="c">본인 글</td><td class="c">본인 글</td><td class="c">본인 글</td><td class="c">삭제 O</td></tr>
+    <tr><td>반응</td><td class="x">X</td><td class="o">O</td><td class="o">O</td><td class="o">O</td><td class="c">—</td></tr>
+    <tr><td>콜렉트</td><td class="x">X</td><td class="o">O</td><td class="x">X (자기 리스트)</td><td class="o">O</td><td class="c">—</td></tr>
+    <tr><td>반응 수·콜렉트 수 보기</td><td class="x">X</td><td class="x">X</td><td class="o">O</td><td class="x">X</td><td class="c">—</td></tr>
+    <tr><td>팔로우·차단·신고·주제 요청</td><td class="x">X</td><td class="o">O</td><td class="c">—</td><td class="c">—</td><td class="c">—</td></tr>
+    <tr><td>회원 정지, 카테고리·요청 주제·공지 관리, 신고 처리</td><td class="x">X</td><td class="x">X</td><td class="x">X</td><td class="x">X</td><td class="o">O</td></tr>
+  </table>
+  <p style="font-size:13.5px;color:var(--sub)">· 이용 정지 회원은 GET 요청만 됩니다 (그 외 403 <code>SUSPENDED_USER</code>, 로그인도 막힘). · 관리자는 일반 회원과 다른 <code>Admin</code> 테이블 계정이고 JWT 에 <code>roles=admin</code> 이 들어갑니다. 관리자 토큰으로 일반 API 를 부르면 403 입니다. · 콜라보레이터는 <b>편집 권한이 없습니다</b> (<code>ListEntity.java:249-254</code> owner 만).</p>
+
+  <h3>시스템 구성</h3>
+  <div class="arch">
+    <div class="box"><h4>📱 Flutter 앱</h4><ul>
+      <li>Flutter 3.38 · Riverpod 3 · go_router · dio · freezed</li>
+      <li>flavor dev / prod (<code>env/*.json</code> dart-define)</li>
+      <li>토큰: flutter_secure_storage, 401 이면 <code>/auth/token</code> 으로 갱신</li>
+      <li>카카오 로그인 WebView, Sign in with Apple(iOS)</li>
+      <li>카카오톡 공유 SDK, gal(이미지 저장), fl_chart(히스토리)</li>
+      <li>푸시(FCM) 없음 — 알림은 <code>/alarms</code> 조회</li>
+      <li>CI: GitHub Actions <code>verify.yml</code> (verify.sh + dev APK)</li>
+    </ul></div>
+    <div class="box"><h4>🖥️ 백엔드 (Spring Boot)</h4><ul>
+      <li>Spring Boot 3.2.2 · Java 17 · JPA + QueryDSL · jjwt</li>
+      <li>MySQL 8 (로컬·테스트는 H2)</li>
+      <li>JWT access 30분 / refresh 14일 (쓰는 동안 갱신)</li>
+      <li>스케줄: 매일 0시 탈퇴 30일 회원 삭제, 30일 지난 알림 삭제, Apple revoke 재시도</li>
+      <li>Oracle Cloud VM: Caddy(HTTPS) → Spring Boot → MySQL, 매일 04:00 DB 백업</li>
+      <li>배포: <code>deploy.yml</code> (dev push, <code>DEPLOY_ENABLED</code> 변수일 때)</li>
+    </ul></div>
+    <div class="box"><h4>☁️ 외부 서비스</h4><ul>
+      <li>Cloudflare R2(S3 호환) — 이미지 presigned URL 업로드 (JPG/PNG)</li>
+      <li>카카오 OAuth · 카카오톡 공유</li>
+      <li>Apple Sign in (탈퇴 시 token revoke)</li>
+      <li>웹(Next.js 14)은 Vercel, 관리자 화면 포함</li>
+      <li>Elasticsearch: 회원 검색 <code>/v2/users</code> 용. 운영 compose 에 없음 (<b>미확인</b>)</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ================= C. 화면설계서 ================= -->
+<section id="screens">
+  <h2>C. 화면설계서</h2>
+  <p class="lead">화면 크기: 모바일 390×844 (Android 에뮬레이터, 논리 해상도), 관리자 1280×800 (웹, Chromium). 데이터: 로컬 서버(H2) 시드 — 회원 6명·리스트 10개. 빨간 번호는 아래 설명 번호와 1:1 로 맞고, 캡처가 여러 장이면 캡처마다 1번부터 다시 셉니다.</p>
+  <div class="note">권한 표기: <span class="auth a-guest">비로그인</span> 누구나, <span class="auth a-user">로그인</span> 회원, <span class="auth a-owner">작성자</span> 리스트 owner·본인, <span class="auth a-admin">관리자</span>. 코드 위치의 앱 경로는 <code>/Users/khj/Projects/ListyWave-app/</code>, 웹은 <code>/Users/khj/Projects/ListyWave-front/</code> 기준입니다.</div>
+  <div id="toc" class="toc"></div>
+  <div id="specs"></div>
+</section>
+
+<!-- ================= D. 부록 ================= -->
+<section id="appendix">
+  <h2>D. 부록</h2>
+
+  <h3>정책 요약 <small style="font-size:13px;color:var(--sub)">(서버 기준, 앱 검증값 병기 — 앱: <code>lib/core/validation/validators.dart</code>)</small></h3>
+  <table>
+    <tr><th>항목</th><th>규칙</th><th>근거</th></tr>
+    <tr><td>리스트 제목 / 소개</td><td>제목 필수 30자 이내, 소개 200자 이내</td><td><code>ListTitle.java</code>, <code>ListDescription.java</code></td></tr>
+    <tr><td>아이템</td><td>3~10개, 제목 100자·설명 100자, 링크 2048자. 등록한 아이템명은 수정 불가(삭제는 가능)</td><td><code>Items.java:27-28</code>, <code>ItemTitle.java</code>, <code>editor_item_card.dart:151</code></td></tr>
+    <tr><td>태그</td><td>최대 3개, 각 10자. 앱은 한글·영문·숫자만, 중복 금지</td><td><code>Labels.java:23</code>, validators.dart:27-28</td></tr>
+    <tr><td>콜라보레이터</td><td>최대 20명, 중복 금지, 차단 관계면 추가 불가</td><td><code>Collaborators.java:17</code>, <code>BlockService.java:72-78</code></td></tr>
+    <tr><td>공개 범위</td><td>비공개는 작성자·콜라보레이터만 열람. 검색·추천·최신 피드에서 빠짐</td><td><code>ListAccessValidator.java:25-26</code></td></tr>
+    <tr><td>댓글 / 답글</td><td>500자 이내, 답글은 1단계, <code>@닉네임</code> 멘션. 답글 있는 댓글을 지우면 "작성자의 요청으로 삭제된 댓글이에요."로 남음</td><td><code>CommentContent.java:19</code></td></tr>
+    <tr><td>이미지</td><td>JPG/PNG, presigned URL(30분)로 직접 업로드. 앱은 50MB 까지 받아 4MB·긴 변 1920px 로 압축</td><td><code>ImageFileExtension.java</code>, <code>image_compressor.dart:57-58</code></td></tr>
+    <tr><td>닉네임 / 소개</td><td>닉네임 10자, 한글·영문만, 중복 불가(대소문자 무시), 금칙어(운영자·관리자·admin·리스티 등) 불가. 소개 160자</td><td><code>Nickname.java:25-80</code>, <code>Description.java</code></td></tr>
+    <tr><td>팔로우</td><td>최대 1000명, 자기 자신 불가</td><td><code>follow_button.dart:14</code></td></tr>
+    <tr><td>콜렉션 폴더</td><td>폴더명 30자, 한 회원 안에서 중복 불가. 폴더를 지우면 안의 콜렉트도 삭제</td><td><code>FolderName.java</code></td></tr>
+    <tr><td>신고</td><td>사유 6종 + 상세 500자. 같은 대상 처리 전 중복 신고·자기 글 신고 불가. 자동 숨김 없음(관리자 처리)</td><td><code>ReportService.java</code></td></tr>
+    <tr><td>차단</td><td>차단한 쪽 화면에서 상대 리스트·댓글·알림 숨김, 서로 팔로우 해제, 서로 팔로우·댓글·콜라보 추가 불가. 리스트 상세 직접 진입은 막지 않음</td><td><code>BlockService.java</code></td></tr>
+    <tr><td>탈퇴</td><td>즉시 soft delete, 30일 동안 같은 계정 재가입 불가, 30일 뒤 매일 0시 완전 삭제(이미지 포함). 카카오 unlink / Apple revoke</td><td><code>UserDeleteBatchService.java:23</code>, <code>AuthService.java:99-101</code></td></tr>
+    <tr><td>알림</td><td>팔로우·콜렉트·댓글·답글·멘션·콜라보 초대·반응·공지. 30일 지나면 삭제. 푸시 없음</td><td><code>AlarmType.java</code>, <code>AlarmSchedulerService.java</code></td></tr>
+    <tr><td>이용 정지</td><td>관리자가 사유(200자)와 함께 정지. GET 만 가능, 로그인 불가</td><td><code>AuthorizationInterceptor.java:94-104</code></td></tr>
+    <tr><td>토큰</td><td>access 30분, refresh 14일. 앱은 <code>/auth/token</code> 이 새 refresh token 도 줘서 14일 동안 안 쓸 때만 다시 로그인</td><td><code>application.yml</code></td></tr>
+  </table>
+
+  <h3>알려진 문제 <small style="font-size:13px;color:var(--sub)">(이 문서를 만들며 로컬 서버에서 확인)</small></h3>
+  <div class="bug"><b>① 리스트를 만들 때 넣은 콜라보레이터가 저장되지 않음</b> — <code>POST /lists</code> 에 <code>collaboratorIds:[2]</code> 를 보내도 상세의 <code>collaborators</code> 가 <code>[]</code> 이고, 지정한 회원이 비공개 리스트를 열면 403. 수정(<code>PATCH</code>)할 때만 저장됨. 원인: <code>ListService.listCreate</code>(<code>ListService.java:88-115</code>)에서 Collaborator 저장 코드가 빠짐 (커밋 <code>954b943</code>).</div>
+  <div class="bug"><b>② "익명으로 요청하기"가 저장되지 않음</b> — 주제 요청 시 <code>isAnonymous:true</code> 를 보내도 <code>TopicCreateRequest.toEntity</code> 가 값을 넘기지 않아 요청 주제·관리자 화면에 닉네임이 그대로 보임 (EX-02 ③, AD-07 ②). 개인정보 노출 성격.</div>
+  <div class="note">그 밖에 코드에서 본 것: <code>PATCH /alarms/{id}</code> 가 본인 알림인지 검사하지 않음 (<code>AlarmService.java:134-137</code>) · 인터셉터 허용 목록 일부가 실제 경로·method 와 다름 · 로컬에는 Elasticsearch 가 없어 검색의 "리스터" 결과가 0건 (EX-01).</div>
+
+  <h3>용어집</h3>
+  <table>
+    <tr><th>용어</th><th>뜻</th><th>코드</th></tr>
+    <tr><td>리스트 / 아이템</td><td>순위 목록 / 그 안의 한 순위 항목(제목·설명·이미지·링크)</td><td><code>/lists</code>, <code>items</code></td></tr>
+    <tr><td>리스터</td><td>서비스 사용자</td><td>「리스터」</td></tr>
+    <tr><td>마이 리스트 / 콜라보 리스트</td><td>내가 만든 리스트 / 콜라보레이터로 참여한 리스트</td><td><code>type=my|collabo</code></td></tr>
+    <tr><td>콜라보레이터</td><td>리스트 작성자가 지정한 공동 참여자(보기·댓글만)</td><td><code>collaborators</code></td></tr>
+    <tr><td>콜렉트 / 콜렉션 / 폴더</td><td>남의 리스트를 폴더에 담기 / 담은 모음 / 모음의 분류</td><td><code>/lists/{id}/collect</code>, <code>/folders</code></td></tr>
+    <tr><td>히스토리</td><td>리스트를 고칠 때 자동으로 쌓이는 버전. 그래프·버전으로 보기</td><td><code>/lists/{id}/histories</code></td></tr>
+    <tr><td>반응(리액션)</td><td>멋져요 · 공감해요 · 고마워요</td><td><code>COOL / AGREE / THANKS</code></td></tr>
+    <tr><td>멘션</td><td>댓글·답글의 <code>@닉네임</code>, 대상에게 알림</td><td><code>mentionIds</code></td></tr>
+    <tr><td>요청 주제(topic)</td><td>"이 리스트 만들어 주세요" 요청. 누르면 그 제목으로 작성</td><td><code>/topics</code></td></tr>
+    <tr><td>카테고리 / 태그(라벨)</td><td>리스트 분류(관리자가 관리) / 키워드 최대 3개</td><td><code>/categories</code>, <code>labels</code></td></tr>
+    <tr><td>게시판(공지)</td><td>관리자가 올리는 소식·이벤트·팁</td><td><code>/notices</code></td></tr>
+    <tr><td>업데이트 n회째</td><td>리스트 수정 횟수</td><td>「업데이트 {count}회째」</td></tr>
+    <tr><td>이용 정지</td><td>관리자 제재 계정</td><td><code>SUSPENDED_USER</code></td></tr>
+  </table>
+
+  <h3>참고 문서</h3>
+  <table>
+    <tr><th>경로</th><th>내용</th></tr>
+    <tr><td><code>/Users/khj/Projects/ListyWave-app/README.md</code></td><td>앱 실행·검증·출시 빌드</td></tr>
+    <tr><td><code>/Users/khj/Projects/ListyWave-app/docs/PLAN.md</code></td><td>Flutter 이식 계획: 화면 목록(§2), API(§3), 인증 흐름(§4), 구조(§5)</td></tr>
+    <tr><td><code>/Users/khj/Projects/ListyWave-app/docs/RELEASE.md</code></td><td>출시 체크리스트 (서버 배포, Apple 키, 스토어)</td></tr>
+    <tr><td><code>/Users/khj/Projects/ListyWave-app/docs/deeplinks/README.md</code></td><td>딥링크(<code>listywave://</code>, App Links, Universal Links, 카카오) 설정</td></tr>
+    <tr><td><code>/Users/khj/Projects/ListyWave-app/docs/store/STORE_COPY.md</code></td><td>스토어 등록 문구·심사 메모</td></tr>
+    <tr><td><code>/Users/khj/Projects/ListyWave-back/docs/DEPLOY.md</code></td><td>서버 배포 (Oracle Cloud, R2, 카카오·Apple 설정)</td></tr>
+    <tr><td><code>/Users/khj/Projects/ListyWave-front/docs/service-guide/index.html</code></td><td>웹 기준 서비스 소개·화면설계서 (웹 캡처)</td></tr>
+    <tr><td><code>/Users/khj/Projects/ListyWave-front/docs/legal/</code></td><td>개인정보 처리방침·이용약관 초안 (미게시)</td></tr>
+  </table>
+
+  <h3>이 문서를 다시 만들 때</h3>
+  <ul style="font-size:14px">
+    <li>로컬 서버: 백엔드 jar 를 <code>applocal</code> 프로필(H2, port 8081)로 실행하고 <code>/login/local</code> 테스트 계정으로 로그인합니다. 계정 정보는 로컬 H2 의 <code>dev_account</code> 테이블에 있습니다 (문서에는 비밀번호를 적지 않습니다). 관리자는 <code>admin</code> 테이블 계정입니다.</li>
+    <li>앱: dev flavor APK 를 에뮬레이터에 설치하고 <code>adb reverse tcp:8080 tcp:8081</code>, <code>wm size 1170x2532</code> + <code>wm density 480</code> 으로 390×844 로 맞춘 뒤 <code>listywave://&lt;경로&gt;</code> 딥링크로 화면을 엽니다.</li>
+    <li>관리자: 웹 dev 서버(<code>NEXT_PUBLIC_SERVER_DOMAIN=http://localhost:8081</code>)를 1280×800 으로 캡처합니다 (쿠키 <code>admin-accessToken</code>).</li>
+    <li>번호 위치는 아래 데이터(<code>SPECS</code>)의 좌표(모바일 390×844, PC 1280×800 기준)로 그립니다. 상단 「번호 모아 보기」로 전체를 한 번에 확인할 수 있습니다.</li>
+  </ul>
+</section>
+
+<section id="sheet">
+  <h2>번호 모아 보기 <a href="#" class="btn" id="sheetBack">문서로 돌아가기</a></h2>
+  <p class="lead">모든 캡처와 번호를 한 화면에 모았습니다. 번호가 가리키는 요소가 맞는지 확인할 때 씁니다.</p>
+  <div class="grid-s" id="sheetGrid"></div>
+</section>
+</main>
+<footer>ListyWave 앱 서비스 소개 · 화면설계서 — 2026-12-22 작성, 앱 <code>master</code> / 서버 <code>dev</code> 기준</footer>
+
+<script>
+const A = 'lib/features/';
+const W = 'src/app/';
+// marks: [x, y] 모바일은 390×844, pc 는 1280×800 기준 좌표
+const GROUPS = [
+ {key:'ST', name:'시작', items:[
+  {id:'ST-01', name:'서비스 소개(인트로)', route:'/intro', auth:['guest'],
+   shots:[{img:'ST-01', marks:[[120,96],[40,190]]}],
+   desc:[['상단 로고 — 누르면 홈으로 이동'],['세로 스크롤 소개: "What\'s In Your List" → 마음 속 순위 → 순위 변화(히스토리) → 검색 → 취향으로 파도타기 → 하단 CTA(로그인·홈)·오픈소스 라이선스 링크']],
+   api:['없음 (정적 화면)'],
+   ex:['애니메이션은 정해진 횟수 뒤 멈춤 (intro_screen_test.dart)'],
+   app:A+'intro/presentation/intro_screen.dart', web:W+'intro/page.tsx',
+   rel:['ST-02 로그인','HM-01 홈']},
+  {id:'ST-02', name:'로그인 시트', route:'/login?from=', auth:['guest'],
+   shots:[{img:'ST-02', marks:[[330,270],[100,312],[105,492],[105,549]]}],
+   desc:[['닫기 — 이전 화면으로'],['로고와 "나만의 리스트를 만들어보세요!"'],['카카오 로그인 — WebView 로 <code>GET /auth/kakao</code> 를 열고 인가 코드를 받음 (<code>login.kakao</code>)'],['FE 개발용 로그인 — dev flavor 에만 보임 (<code>login.local</code>). iOS 는 이 자리 위에 "Apple로 로그인"(<code>login.apple</code>)이 추가됨']],
+   api:['GET /auth/redirect/kakao?code=','POST /auth/apple','POST /login/local (dev, prod 는 DEV_LOGIN_ENABLED 일 때만)'],
+   ex:['첫 가입(isFirst) → ST-03 온보딩','탈퇴 30일 이내 계정 → ST-04','이용 정지 계정 → 토스트 후 홈','그 외 실패 「로그인에 실패했어요. 다시 시도해주세요.」'],
+   app:'lib/core/auth/login_sheet.dart, lib/core/auth/kakao_login_webview.dart', web:'홈 로그인 모달 (/?loginRequired=true), '+W+'auth/redirect',
+   rel:['ST-03','ST-04','로그인 필요 동작을 누른 화면으로 복귀']},
+  {id:'ST-03', name:'온보딩 (첫 가입)', route:'/start-listy', auth:['user'],
+   shots:[{img:'ST-03', marks:[[16,108],[16,222],[16,302]]}],
+   desc:[['진행 표시 step1~4 (25%씩)'],['step1 닉네임(10자, 한글·영문). 이후 step2 카테고리 → step3 리스트 제목 → step4 1·2·3위 아이템'],['다음으로 / 마지막은 완료. 상단 Skip 은 확인 후 홈으로']],
+   api:['GET /users/exists, /users/nickname-validate','PATCH /users/{me}','GET /categories','POST /lists (첫 리스트)'],
+   ex:['「이미 사용중인 닉네임이에요.」/「사용할 수 없는 닉네임이에요.」','「리스트 생성에 실패했어요. 다시 시도해주세요.🥲」','「중복된 아이템이 있어요🥲」','완료 후 → ST-01 인트로'],
+   app:A+'onboarding/presentation/onboarding_screen.dart', web:W+'start-listy/page.tsx', rel:['ST-01','HM-01']},
+  {id:'ST-04', name:'탈퇴 회원 안내', route:'/withdrawn-account', auth:['guest'],
+   shots:[{img:'ST-04', marks:[[118,355],[115,453],[150,501]]}],
+   desc:[['"탈퇴한 회원이에요 / 탈퇴 후 30일 내에는 재가입할 수 없어요."'],['홈으로 돌아가기'],['문의하기 (카카오 오픈채팅)']],
+   api:['없음'], ex:['탈퇴 30일 이내 계정으로 로그인하면 서버가 DELETED_USER_EXCEPTION → 이 화면'],
+   app:A+'account/presentation/withdrawn_account_screen.dart', web:W+'withdrawn-account/page.tsx', rel:['HM-01']},
+ ]},
+ {key:'HM', name:'홈·탐색', items:[
+  {id:'HM-01', name:'홈', route:'/', auth:['guest'],
+   shots:[{img:'HM-01a', cap:'로그인', marks:[[292,67],[328,67],[364,67],[12,120],[195,165],[12,455],[330,445],[360,500],[12,568],[346,712],[195,770]]},
+          {img:'HM-01b', cap:'비로그인', marks:[[40,67],[76,750]]}],
+   desc:[['검색 → EX-01'],['알림 → NT-01 (새 알림이면 빨간 점, <code>/alarms/check-new</code>)'],['내 프로필 이미지 → AC-01 설정'],['탭: 추천 · 최신(30일 이내 생성·수정) · 팔로잉'],['추천 리스트 스와이퍼 — 원형 카드, 누르면 LS-01'],['"이 주제로 만들어 보세요" 주제 칩 — 누르면 그 제목·카테고리로 LS-09'],['더보기 → EX-02 요청 주제'],['주제 요청하기 → EX-02'],['추천 리스터 — 프로필 → US-01, 팔로우 버튼'],['링크 공유하기 (플로팅)'],['하단 탭: 홈 · 리스트 작성(+) · 내 피드']],
+   desc2:[['비로그인이면 아이콘 대신 "로그인/회원가입" → ST-02'],['팔로우 등 로그인 필요 동작을 누르면 로그인 시트']],
+   api:['GET /lists/recommend','GET /lists?size&cursorUpdatedDate&category (최신)','GET /lists/following (팔로잉)','GET /users/recommend','GET /topics/recommend','GET /categories','GET /alarms/check-new'],
+   ex:['최신 비어 있음 「새로 올라온 리스트가 없어요」 + 추천 보러가기','팔로잉 비로그인 「로그인하여 좋아하는 리스터를 팔로우하세요 🩵」','팔로잉 0명 「팔로우 중인 리스터가 없어요 💦」','차단한 회원의 리스트는 빠짐','오류 「정보를 불러오지 못했어요.」 + 다시 시도'],
+   app:A+'home/presentation/home_screen.dart, widgets/feed_lists.dart, widgets/recommendation_feed.dart', web:W+'(home)/page.tsx',
+   rel:['EX-01','EX-02','NT-01','AC-01','LS-01','LS-09','US-01','ST-02']},
+  {id:'EX-01', name:'검색', route:'/search?keyword=&categoryCode=&sort=', auth:['guest'],
+   shots:[{img:'EX-01', marks:[[16,128],[10,184],[10,317],[10,428],[334,428],[40,480]]}],
+   desc:[['검색어 입력 — 비어 있으면 왼쪽, 입력하면 오른쪽에 검색 아이콘'],['카테고리 칩'],['리스터 결과 "{n} 건" — 가로 목록, 누르면 US-01'],['리스트 결과 "{n} 건"'],['정렬: 최신순 · 오래된순 · 관련도순 · 콜렉트순'],['리스트 카드 → LS-01']],
+   api:['GET /lists/search?keyword&sort&categoryCode&size&cursorId','GET /users?search&size&page','GET /categories'],
+   ex:['「일치하는 리스트가 없어요 💦」 + 전체 카테고리에서 검색하기','「일치하는 리스터가 없어요 💦」 (이 캡처는 로컬에 Elasticsearch 가 없어 0건)','비공개·차단 회원·탈퇴 회원 리스트는 빠짐'],
+   app:A+'search/presentation/search_screen.dart', web:W+'search/page.tsx', rel:['LS-01','US-01']},
+  {id:'EX-02', name:'요청 주제', route:'/topics', auth:['guest','user'],
+   shots:[{img:'EX-02', marks:[[10,118],[10,232],[352,288],[30,744]]}],
+   desc:[['"이 리스트 만들어 주세요!" 안내'],['주제 카드 — 카테고리·제목·소개. 누르면 그 제목으로 LS-09'],['요청자 닉네임 (익명 요청이면 「익명」이어야 하지만, 서버 버그로 닉네임이 보임 → 부록 알려진 문제 ②)'],['주제 요청하기 — 로그인 필요. 시트에서 카테고리·익명·제목(30자)·소개(200자) 입력 후 "요청 보내기"']],
+   api:['GET /topics?size&cursorId','POST /topics {categoryKorName,title,description,isAnonymous}'],
+   ex:['「아직 요청된 주제가 없어요.」','관리자가 노출한 주제만 보임 (AD-07)','완료 dialog 「주제요청이 완료됐어요. 빠르게 검토할게요 :)」'],
+   app:A+'topics/presentation/topics_screen.dart, widgets/topic_request_sheet.dart', web:W+'topics/page.tsx', rel:['LS-09','AD-07']},
+ ]},
+ {key:'LS', name:'리스트', items:[
+  {id:'LS-01', name:'리스트 상세', route:'/list/:listId  (딥링크 listywave://list/{id}, https://<사이트>/list/{id}, 카카오 kakaolink?listId=)', auth:['guest','owner'],
+   shots:[{img:'LS-01a', cap:'작성자가 볼 때', marks:[[314,58],[362,58],[30,152],[334,124],[30,198],[334,176],[30,240],[150,330],[333,296],[40,395],[330,375],[46,672],[220,680],[195,800]]},
+          {img:'LS-01b', cap:'다른 사람이 볼 때', marks:[[296,140],[213,568]]}],
+   desc:[['히스토리 → LS-11'],['리스트 관리(작성자만) → LS-02 ①'],['작성자 프로필 → US-01'],['콜라보레이터 아바타 — 누르면 목록 dialog'],['카테고리 칩(→ 검색) · 태그 칩(→ 검색)'],['조회수 (작성자만)'],['제목 · 소개'],['작성일 · "첫 업로드!" / "업데이트 n회째"'],['간단히 / 자세히 보기 전환'],['1위 아이템 (하트 배지). 자세히 보기에서 설명·링크·유튜브 임베드'],['아이템 이미지'],['반응: 멋져요 · 공감해요 · 고마워요 (수는 작성자에게만)'],['콜렉트 · 공유하기(LS-03) · 더보기(LS-02 ②)'],['댓글 미리보기 — 누르면 LS-06']],
+   desc2:[['팔로우 / 팔로우 취소 (작성자가 아닐 때)'],['콜렉트 → LS-05 (자기 리스트는 콜렉트 불가)']],
+   api:['GET /lists/{id}','GET /lists/{id}/comments','POST /lists/{id}/reaction','POST /lists/{id}/collect','POST·DELETE /follow/{userId}','PATCH /lists/{id}/visibility, DELETE /lists/{id} (작성자)'],
+   ex:['없는 id·삭제 → ER-01','비공개 + 권한 없음 → 「비공개 처리된 게시물이에요.」','탈퇴 회원의 리스트 → 「탈퇴한 회원의 리스트입니다.」','네트워크 오류 → 다시 시도','댓글 시트에서 작성자를 차단하면 「차단했어요.」 후 화면을 닫음'],
+   app:A+'list_detail/presentation/list_detail_screen.dart, widgets/rank_list.dart, widgets/list_footer.dart', web:W+'list/[listId]/page.tsx',
+   rel:['LS-02~LS-08','LS-10','LS-11','US-01','EX-01']},
+  {id:'LS-02', name:'리스트 관리 · 더보기 시트', route:'상세의 ⋮ / 더보기', auth:['guest','owner'],
+   shots:[{img:'LS-02a', cap:'① 리스트 관리 (작성자)', marks:[[140,664],[118,720],[140,776]]},
+          {img:'LS-02b', cap:'② 더보기', marks:[[100,720],[95,776]]}],
+   desc:[['수정하기 → LS-10'],['비공개로 전환하기 / 공개로 전환하기'],['삭제하기 — 확인 「리스트를 정말 삭제하시나요? 삭제 후에는 복구할 수 없어요.」 후 내 피드로']],
+   desc2:[['리스트 이미지로 저장하기 → LS-04'],['이 타이틀로 리스트 생성하기 → LS-09 (로그인 필요). 작성자가 아니면 아래에 "리스트 신고하기"(LS-07)·"작성자 차단하기"(LS-08)가 더 있음']],
+   api:['PATCH /lists/{id}/visibility','DELETE /lists/{id}','POST /reports, POST /blocks/{userId} (다른 사람 리스트)'],
+   ex:['「리스트 공개/비공개 변경을 완료했어요.」/「…실패했어요.」','「리스트를 삭제했어요.」/「리스트 삭제에 실패했어요.」'],
+   app:A+'list_detail/presentation/list_detail_screen.dart:120-180, widgets/list_option_sheets.dart', web:W+'list/[listId]/_components', rel:['LS-04','LS-07','LS-08','LS-09','LS-10']},
+  {id:'LS-03', name:'공유 시트', route:'상세의 공유하기', auth:['guest'],
+   shots:[{img:'LS-03', marks:[[105,664],[80,720],[110,776]]}],
+   desc:[['리스트 링크 복사하기 — 「링크를 복사했어요. 붙여넣기 해주세요.」'],['리스트 카카오톡으로 공유하기 — 카카오 SDK, 받은 사람은 앱의 해당 리스트로 열림'],['다른 앱으로 공유하기 — OS 공유 시트']],
+   api:['없음 (링크는 SITE_URL/list/{id})'], ex:['「카카오톡 공유를 사용할 수 없어요.」','「공유에 실패했어요. 다시 시도해주세요.」'],
+   app:A+'list_detail/presentation/widgets/list_option_sheets.dart, lib/core/share/share_service.dart', web:W+'list/[listId]/_components', rel:['LS-01']},
+  {id:'LS-04', name:'이미지로 저장', route:'더보기 → 리스트 이미지로 저장하기', auth:['guest'],
+   shots:[{img:'LS-04', marks:[[90,165],[200,623],[60,720],[220,720]]}],
+   desc:[['저장될 카드 영역 — 작성자·날짜·제목·아이템·배경색'],['워터마크 "{닉네임}님의 리스트 · 날짜 저장" + 사이트 주소'],['취소'],['저장하기 — 갤러리(사진 보관함)에 저장']],
+   api:['없음 (앱에서 그려서 저장)'], ex:['「리스트 이미지를 갤러리에 저장했어요.」','「사진 보관함 접근 권한이 필요해요. 설정에서 허용해 주세요.」','「이미지 저장에 실패했어요. 다시 시도해주세요.」'],
+   app:A+'list_detail/presentation/widgets/save_image_dialog.dart', web:W+'list/[listId]/_components/ListDetailInner/SaveImageModal.tsx', rel:['LS-02']},
+  {id:'LS-05', name:'콜렉트 폴더 선택', route:'상세의 콜렉트', auth:['user'],
+   shots:[{img:'LS-05', marks:[[12,523],[12,580],[12,720],[12,776]]}],
+   desc:[['"콜렉트할 폴더를 선택해 주세요"'],['폴더 목록 (폴더명 · 리스트 n개)'],['새로운 폴더 추가하기 — 폴더명 dialog'],['콜렉트 — 이미 담은 리스트에서 다시 누르면 콜렉트 취소']],
+   api:['GET /folders','POST /folders {folderName}','POST /lists/{id}/collect {folderId}'],
+   ex:['「아직 폴더가 없어요. 새 폴더를 만들어 주세요.」','「이미 존재하는 폴더입니다. 다른 이름을 지어주세요.」','「콜렉션에 담았어요.」/「콜렉트를 취소했어요.」','자기 리스트는 콜렉트 불가'],
+   app:A+'list_detail/presentation/widgets/collect_folder_sheet.dart', web:W+'list/[listId]/_components', rel:['CO-01','CO-02']},
+  {id:'LS-06', name:'댓글 시트', route:'상세의 댓글', auth:['guest','user'],
+   shots:[{img:'LS-06', marks:[[12,235],[12,281],[165,321],[52,350],[322,368],[12,787]]}],
+   desc:[['댓글 수 (답글 포함)'],['댓글 — 작성자 프로필(→ US-01)·시간·내용'],['답글 달기 · 신고(LS-07) · 차단(LS-08) — 신고·차단은 다른 사람 글에만'],['답글 — 1단계. 답글에 답하면 그 작성자를 @멘션'],['수정 · 삭제 (본인 글만)'],['입력창 — 비로그인은 「로그인 후 댓글을 작성할 수 있습니다.」, 글자를 입력하면 보내기 버튼이 나타남']],
+   api:['GET /lists/{id}/comments','POST /lists/{id}/comments {content, mentionIds}','PATCH·DELETE /lists/{id}/comments/{cid}','POST·PATCH·DELETE /lists/{id}/comments/{cid}/replies[/{rid}]'],
+   ex:['삭제 확인 「정말로 삭제하시겠습니까?」','답글 있는 댓글을 지우면 「작성자의 요청으로 삭제된 댓글이에요.」','탈퇴 작성자는 「알 수 없음」','차단 관계면 댓글·답글 작성 불가, 차단한 사람의 댓글은 숨김','「댓글 처리에 실패했어요. 다시 시도해주세요.」'],
+   app:A+'list_detail/presentation/widgets/comments_sheet.dart', web:W+'list/[listId]/_components/Comments', rel:['LS-07','LS-08','US-01','NT-01']},
+  {id:'LS-07', name:'신고 시트', route:'리스트·댓글·답글의 신고', auth:['user'],
+   shots:[{img:'LS-07', marks:[[12,214],[12,295],[12,640],[12,764]]}],
+   desc:[['"리스트 신고 / 댓글 신고 / 답글 신고" — 신고한 사람은 공개되지 않음'],['사유 6종: 광고·도배 · 욕설·비방·혐오 · 음란·선정적인 내용 · 불법 정보 · 개인정보 노출 · 기타'],['자세한 내용 (선택, 500자)'],['취소 · 신고하기 (사유를 골라야 활성)']],
+   api:['POST /reports {targetType LIST|COMMENT|REPLY, targetId, reason, detail}'],
+   ex:['「신고가 접수됐어요. 확인 후 조치할게요.」','「이미 신고한 글이에요. 확인 후 조치할게요.」','「내가 쓴 글은 신고할 수 없어요.」','「이미 삭제된 글이에요.」','처리는 관리자 AD-05'],
+   app:A+'report/presentation/report_sheet.dart', web:'(웹 신고 UI)', rel:['AD-05']},
+  {id:'LS-08', name:'차단 확인', route:'댓글·더보기·프로필의 차단', auth:['user'],
+   shots:[{img:'LS-08', marks:[[62,363],[62,400],[286,491]]}],
+   desc:[['"{닉네임}님을 차단할까요?"'],['차단 효과 안내 — 리스트·댓글·알림이 안 보이고 서로의 팔로우가 끊김. 설정에서 해제'],['차단 / 취소']],
+   api:['POST /blocks/{userId}','DELETE /blocks/{userId} (해제)'],
+   ex:['「차단했어요.」/「차단에 실패했어요. 잠시 후 다시 시도해 주세요.」','리스트 작성자를 차단하면 상세를 닫고 홈으로','해제는 AC-03'],
+   app:A+'block/presentation/block_dialogs.dart', web:'웹에는 차단 기능 없음 (앱 전용)', rel:['AC-03']},
+  {id:'LS-09', name:'리스트 만들기', route:'/list/create?title=&category=', auth:['user'],
+   shots:[{img:'LS-09', marks:[[28,72],[350,72],[10,206],[10,310],[10,480]]}],
+   desc:[['취소'],['다음 — 필수 항목을 채워야 활성. 3단계: 기본 정보 → 아이템 → 설정 (LS-10 과 같은 폼)'],['타이틀 (필수, 30자 카운터)'],['소개 (200자)'],['카테고리 (필수)']],
+   api:['GET /categories','POST /lists','POST /lists/upload-url → PUT(presigned) → POST /lists/upload-complete (아이템 이미지)','GET /users?search= (콜라보레이터 검색)'],
+   ex:['「⚠️ 아이템은 최소 3개가 필요해요.」','「중복된 아이템이 있어요🥲」','「사진이 너무 커요. 50MB 이하 사진을 넣어주세요.🥹」','이미지 업로드 실패 시 리스트는 만들어지고 상세로 이동','콜라보레이터 저장 버그 → 부록 알려진 문제 ①','완료 → LS-01'],
+   app:A+'list_editor/presentation/list_create_screen.dart, list_editor_form.dart', web:W+'list/create/page.tsx', rel:['LS-01','HM-01','EX-02']},
+  {id:'LS-10', name:'리스트 수정 (3단계 폼)', route:'/list/:listId/edit', auth:['owner'],
+   shots:[{img:'LS-10a', cap:'1단계 기본 정보', marks:[[128,72],[300,267]]},
+          {img:'LS-10b', cap:'2단계 아이템', marks:[[10,150],[34,292],[74,292],[352,292],[118,637]]},
+          {img:'LS-10c', cap:'3단계 설정', marks:[[10,138],[10,303],[10,480],[10,656],[350,72]]}],
+   desc:[['"리스트 수정하기" — 만들기와 같은 폼에 기존 값이 채워짐'],['타이틀 글자 수 (16/30)']],
+   desc2:[['아이템 안내 — 최소 3개 · 최대 10개, 등록한 아이템명은 수정 불가, 순서대로 순위'],['드래그 손잡이 — 순서 바꾸기'],['순위 배지 (1위 강조)'],['펼치기 — 설명·이미지·링크 입력'],['아이템 추가하기']],
+   desc3:[['태그 — 엔터·스페이스·쉼표로 등록, 최대 3개'],['콜라보레이터 — 닉네임 검색 후 추가 (최대 20명)'],['배경 색상 — 팔레트(PASTEL·VIVID·NEON·GRAY) + 색'],['공개 여부 — 전체공개 / 비공개'],['게시 — 저장 후 상세로. 순위가 바뀌면 히스토리가 쌓임']],
+   api:['GET /lists/{id}','PATCH /lists/{id}','이미지 presigned 업로드 (LS-09 와 같음)'],
+   ex:['앱 라우터 가드 없음 — 진입점은 작성자 메뉴뿐, 권한은 서버가 검사','「이미 등록한 아이템명은 수정이 불가능해요」','잘못된 id 「이 리스트는 삭제 또는 비공개 처리 되었어요.」','「리스트 수정에 실패했어요. 다시 시도해주세요.🥲」'],
+   app:A+'list_editor/presentation/list_edit_screen.dart, widgets/editor_item_card.dart, collaborator_picker.dart, background_color_picker.dart', web:W+'list/[listId]/edit/page.tsx', rel:['LS-01','LS-11']},
+  {id:'LS-11', name:'히스토리', route:'/list/:listId/history', auth:['guest','owner'],
+   shots:[{img:'LS-11a', cap:'그래프', marks:[[232,152],[36,230],[50,320],[112,712],[258,760]]},
+          {img:'LS-11b', cap:'버전 (작성자)', marks:[[30,317],[278,300],[326,300],[30,420]]}],
+   desc:[['그래프 / 버전 탭'],['리스트 제목'],['순위 축 1~10위 — 아이템별 순위 변화 선'],['버전 날짜 (최근은 "n일 전")'],['범례 — 여러 쪽이면 ‹ 1/3 › 로 넘김']],
+   desc2:[['버전 선택 "n번째 히스토리: 날짜"'],['히스토리 비공개하기 / 공개하기 (작성자)'],['히스토리 삭제하기 (작성자) — 확인 후 삭제'],['그 버전의 순위']],
+   api:['GET /lists/{id}','GET /lists/{id}/histories','PATCH /histories/{historyId} (공개 전환)','DELETE /histories/{historyId}'],
+   ex:['「히스토리가 없어요.」','작성자가 아니면 공개 히스토리만, 「비공개 히스토리에요.」','「이 히스토리가 비공개/공개 처리되었습니다.」','「히스토리를 삭제했어요.」'],
+   app:A+'history/presentation/list_history_screen.dart, widgets/history_graph.dart', web:W+'list/[listId]/history/page.tsx', rel:['LS-01']},
+ ]},
+ {key:'US', name:'사람', items:[
+  {id:'US-01', name:'프로필 · 마이 리스트', route:'/user/:userId/mylist', auth:['guest','owner'],
+   shots:[{img:'US-01a', cap:'내 프로필', marks:[[358,62],[30,212],[150,198],[310,305],[30,349],[10,399],[163,440],[90,447]]},
+          {img:'US-01b', cap:'다른 사람 프로필', marks:[[358,62],[266,196]]}],
+   desc:[['설정 → AC-01 (내 프로필)'],['프로필 이미지 · 닉네임 · 소개 (배경 이미지 위)'],['팔로워 → US-03 · 팔로잉 → US-04'],['콜렉션 → CO-01 (내 프로필만)'],['마이 리스트 / 콜라보 리스트(US-02) 탭'],['카테고리 칩'],['리스트 관리 ⋮ — 공개/비공개 전환, 삭제 (내 리스트)'],['공개 / 비공개 배지 (내 프로필에서만 비공개 리스트가 보임)']],
+   desc2:[['더보기 — 차단 / 차단 해제'],['팔로우 / 팔로우 취소']],
+   api:['GET /users/{id}','GET /users/{id}/lists?type=my|collabo&category&size&cursorUpdatedDate','POST·DELETE /follow/{id}','POST·DELETE /blocks/{id}','PATCH /lists/{id}/visibility, DELETE /lists/{id}'],
+   ex:['없는 회원·탈퇴 회원 → 서버 메시지 + 확인 → 홈','차단한 사용자 → 「차단한 사용자예요.」 + 차단 해제','「해당 카테고리에 아직 리스트가 없어요」','「최대 1000명까지 팔로우할 수 있어요.」'],
+   app:A+'user/presentation/user_profile_screen.dart, widgets/list_card.dart', web:W+'user/[userId]/mylist/page.tsx', rel:['AC-01','CO-01','US-02','US-03','US-04','LS-01']},
+  {id:'US-02', name:'콜라보 리스트', route:'/user/:userId/collabolist', auth:['guest'],
+   shots:[{img:'US-02', marks:[[212,349],[40,425]]}],
+   desc:[['콜라보 리스트 탭 — 이 회원이 콜라보레이터로 참여한 리스트'],['리스트 카드 → LS-01']],
+   api:['GET /users/{id}/lists?type=collabo'], ex:['다른 사람에게는 공개 리스트만'],
+   app:A+'user/presentation/user_profile_screen.dart', web:W+'user/[userId]/collabolist/page.tsx', rel:['US-01','LS-01']},
+  {id:'US-03', name:'팔로워', route:'/user/:userId/followers', auth:['guest','owner'],
+   shots:[{img:'US-03', marks:[[20,141],[330,141]]}],
+   desc:[['팔로워 — 누르면 US-01'],['삭제 (내 팔로워 목록에서만) — 확인 「정말로 삭제하시겠습니까?」']],
+   api:['GET /users/{id}/followers','DELETE /followers/{userId}'], ex:['「아직은 팔로워가 없어요」','「팔로워 삭제에 실패했어요. 다시 시도해주세요.」'],
+   app:A+'follow/presentation/followers_screen.dart, widgets/user_list.dart', web:W+'user/[userId]/(follow)/followers/page.tsx', rel:['US-01']},
+  {id:'US-04', name:'팔로잉', route:'/user/:userId/followings', auth:['guest'],
+   shots:[{img:'US-04', marks:[[20,137],[340,137]]}],
+   desc:[['팔로잉 — 누르면 US-01'],['팔로잉 버튼 — 누르면 팔로우 취소']],
+   api:['GET /users/{id}/followings','DELETE /follow/{userId}'], ex:['「아직 팔로우한 사람이 없어요」'],
+   app:A+'follow/presentation/followings_screen.dart', web:W+'user/[userId]/(follow)/followings/page.tsx', rel:['US-01']},
+ ]},
+ {key:'CO', name:'콜렉션·알림', items:[
+  {id:'CO-01', name:'콜렉션 폴더 목록', route:'/collection', auth:['user'],
+   shots:[{img:'CO-01', marks:[[100,140],[318,150],[110,780]]}],
+   desc:[['폴더 — "전체" 폴더는 모든 콜렉트, 누르면 CO-02'],['폴더 관리 ⋮ — 이름 바꾸기 / 삭제하기'],['폴더 추가하기']],
+   api:['GET /folders','POST /folders','PUT /folders/{id} {folderName}','DELETE /folders/{id}'],
+   ex:['삭제 확인 「정말 삭제하시나요? 폴더와 안에 있었던 리스트가 모두 삭제돼요」','「이미 존재하는 폴더입니다. 다른 이름을 지어주세요.」'],
+   app:A+'collection/presentation/collection_folders_screen.dart', web:W+'collection/page.tsx', rel:['CO-02','US-01']},
+  {id:'CO-02', name:'콜렉션 폴더 상세', route:'/collection/:folderId', auth:['user'],
+   shots:[{img:'CO-02', marks:[[362,58],[24,140]]}],
+   desc:[['폴더 관리 ⋮ — 이름 바꾸기 / 삭제'],['콜렉트한 리스트 카드 → LS-01']],
+   api:['GET /folder/{folderId}/collections','PUT·DELETE /folders/{id}'], ex:['「콜렉트한 리스트가 없어요」','앱은 로그인 가드가 있음 (웹은 /collection 만 보호)'],
+   app:A+'collection/presentation/collection_folder_screen.dart', web:W+'collection/[folderId]/page.tsx', rel:['CO-01','LS-01']},
+  {id:'NT-01', name:'알림', route:'/notification', auth:['user'],
+   shots:[{img:'NT-01', marks:[[332,60],[330,120],[24,190],[376,200]]}],
+   desc:[['모두 읽음'],['최근 7일 / 그 이전 구분'],['보낸 사람 프로필 → US-01'],['알림 문구 — 팔로우·콜렉트·댓글·답글·멘션·콜라보 초대·반응·공지. 누르면 읽음 처리 후 이동 (팔로우 → 보낸 사람, 공지 → NT-03, 그 외 → LS-01)']],
+   api:['GET /alarms','PATCH /alarms/{id} (읽음)','PATCH /alarms (모두 읽음)'],
+   ex:['「모든 알림을 읽었어요.」','30일 지난 알림은 서버가 매일 삭제','차단한 회원의 알림은 숨김','푸시 없음 — 화면을 열 때 조회'],
+   app:A+'notification/presentation/notification_screen.dart', web:W+'notification/page.tsx', rel:['US-01','LS-01','NT-03']},
+  {id:'NT-02', name:'게시판 (공지 목록)', route:'/notice', auth:['guest'],
+   shots:[{img:'NT-02', marks:[[24,128],[128,206]]}],
+   desc:[['공지 카드 — 제목·소개, 누르면 NT-03'],['날짜 · 분류 (소식 / 이벤트 / 팁)']],
+   api:['GET /notices'], ex:['「아직 올라온 게시글이 없어요」','앱 안 진입점은 공지 상세의 "목록보기"뿐'],
+   app:A+'notice/presentation/notice_list_screen.dart', web:W+'notice/page.tsx', rel:['NT-03']},
+  {id:'NT-03', name:'공지 상세', route:'/notice/:noticeId', auth:['guest'],
+   shots:[{img:'NT-03', marks:[[40,138],[10,182],[30,427],[24,478],[150,600]]}],
+   desc:[['분류 배지'],['제목 · 소개 · 날짜'],['본문 블록 (소제목·본문·이미지·버튼·구분선·유의) — 버튼은 외부 링크'],['이전글 / 다음글'],['목록보기 → NT-02']],
+   api:['GET /notices/{id}'], ex:['관리자가 공개한 공지만 보임 (AD-08)'],
+   app:A+'notice/presentation/notice_detail_screen.dart', web:W+'notice/[noticeId]/page.tsx', rel:['NT-02','NT-01']},
+ ]},
+ {key:'AC', name:'계정·설정', items:[
+  {id:'AC-01', name:'설정', route:'/account', auth:['user'],
+   shots:[{img:'AC-01', marks:[[24,125],[24,181],[24,265],[24,337],[24,393],[24,467],[110,555]]}],
+   desc:[['프로필 설정 → AC-02'],['차단한 사용자 → AC-03'],['언어 — 한국어 / 영어 (앱 전체 즉시 전환)'],['문의하기 (카카오 오픈채팅, 외부)'],['의견 보내기 (Tally 폼, 외부)'],['오픈소스 라이선스 (앱 전용)'],['로그아웃 (확인 후 홈) · 회원탈퇴 → AC-04']],
+   api:['PATCH /auth/kakao (로그아웃)'], ex:['「로그아웃 하시나요?」 → 「로그아웃 되었어요.」'],
+   app:A+'account/presentation/account_screen.dart', web:W+'account/page.tsx', rel:['AC-02','AC-03','AC-04']},
+  {id:'AC-02', name:'프로필 설정', route:'/account/profile', auth:['user'],
+   shots:[{img:'AC-02a', marks:[[314,72],[30,130],[22,428],[22,540],[22,724]]},
+          {img:'AC-02b', cap:'아래로 스크롤', marks:[[22,552],[22,746]]}],
+   desc:[['저장 — 바뀐 것이 있을 때 활성'],['미리보기 (배경 + 프로필 이미지)'],['닉네임 (10자, 한글·영문, 중복 검사)'],['소개 (160자 카운터)'],['배경 이미지 — 카메라(직접 올리기) + 기본 이미지 7종']],
+   desc2:[['배경 이미지 고르기'],['프로필 이미지 — 직접 올리기 + 기본 이미지 5종']],
+   api:['GET /users/{me}','GET /users/exists, /users/nickname-validate','GET /users/default-profile-images, /users/default-background-images','POST /users/upload-url → PUT → POST /users/upload-complete','PATCH /users/{me}'],
+   ex:['「이미 사용중인 닉네임이에요.」/「사용할 수 없는 닉네임이에요.」','「사진이 너무 커요. 50MB 이하 사진을 넣어주세요.🥹」','「프로필을 수정했습니다.🥰」/「프로필 수정에 실패했어요. 다시 시도해주세요.🥲」'],
+   app:A+'account/presentation/profile_edit_screen.dart', web:W+'account/profile/page.tsx', rel:['AC-01']},
+  {id:'AC-03', name:'차단한 사용자', route:'/account/blocks', auth:['user'],
+   shots:[{img:'AC-03', marks:[[80,166]]}],
+   desc:[['차단한 사용자 목록 — 행마다 "차단 해제". 이 캡처는 비어 있는 상태']],
+   api:['GET /blocks','DELETE /blocks/{userId}'], ex:['「차단한 사용자가 없어요.」','「차단을 해제했어요.」/「차단 해제에 실패했어요. 잠시 후 다시 시도해 주세요.」'],
+   app:A+'block/presentation/blocked_users_screen.dart', web:'웹에 없음 (앱 전용)', rel:['LS-08','AC-01']},
+  {id:'AC-04', name:'회원탈퇴', route:'/account/withdraw', auth:['user'],
+   shots:[{img:'AC-04', marks:[[70,186],[22,265],[30,320],[22,500],[130,592]]}],
+   desc:[['"리스티 탈퇴 전 확인하세요"'],['경고 — 모든 정보가 사라지며 되살릴 수 없음'],['안내 — 자료 삭제 · 콜라보레이터에서 제거 · 30일 재가입 불가'],['동의 체크'],['탈퇴하기 — 체크해야 활성, 확인 dialog 후 즉시 탈퇴']],
+   api:['DELETE /withdraw'], ex:['「리스티웨이브를 탈퇴했어요.🥲 꼭 돌아와주세요!」 → 홈','「탈퇴에 실패했어요. 다시 시도해주세요.」','서버는 soft delete 후 30일 뒤 완전 삭제, 카카오 unlink / Apple revoke'],
+   app:A+'account/presentation/withdraw_screen.dart', web:W+'account/withdraw/page.tsx', rel:['ST-04','HM-01']},
+  {id:'ER-01', name:'삭제·비공개 리스트', route:'/list/:listId (없는 id)', auth:['guest'],
+   shots:[{img:'ER-01', marks:[[195,140],[128,212]]}],
+   desc:[['「이 리스트는 삭제 또는 비공개 처리 되었어요.」'],['확인 → 홈']],
+   api:['GET /lists/{id} → 4xx'], ex:['네트워크 오류·5xx 는 다시 시도 화면'],
+   app:A+'list_detail/presentation/list_detail_screen.dart:65-71', web:W+'list/[listId]/page.tsx', rel:['HM-01']},
+  {id:'ER-02', name:'없는 페이지', route:'모르는 경로 (예: listywave://nowhere)', auth:['guest'],
+   shots:[{img:'ER-02', marks:[[100,380],[138,468]]}],
+   desc:[['「페이지를 찾을 수 없어요. 주소가 잘못되었거나 더 이상 없는 페이지예요.」'],['홈으로 가기']],
+   api:['없음'], ex:['카카오 공유 링크의 listId 가 없거나 숫자가 아니면 홈으로'],
+   app:'lib/app/not_found_screen.dart', web:W+'not-found.tsx', rel:['HM-01']},
+ ]},
+ {key:'AD', name:'관리자 (웹, PC 1280×800)', pc:true, items:[
+  {id:'AD-01', name:'관리자 로그인', route:'/admin/login', auth:['admin'],
+   shots:[{img:'AD-01', marks:[[330,264],[330,372],[330,523]]}],
+   desc:[['아이디'],['비밀번호 (서버는 SHA-256 으로 비교)'],['로그인 — 성공하면 쿠키 admin-accessToken(30분)·admin-refreshToken(2시간) 저장 후 대시보드']],
+   api:['POST /admin/login','GET /admin (IP 확인 후 로그인 페이지로 redirect, 아니면 404)','GET /admin/token (재발급)'],
+   ex:['실패해도 화면에 오류 문구 없음 (console.log 만)','웹 /admin 화면 자체에는 가드가 없고, API 401 이면 "다시 로그인해주세요." 후 /admin'],
+   app:'앱에 없음', web:W+'admin/login/page.tsx, src/lib/axios/axiosInstanceForAdmin.ts', rel:['AD-02']},
+  {id:'AD-02', name:'대시보드', route:'/admin/dashboard', auth:['admin'],
+   shots:[{img:'AD-02', marks:[[20,68],[240,52],[752,50],[232,190],[232,432]]}],
+   desc:[['사이드바 — 대시보드 · 회원 · 리스트 · 신고 · 카테고리 · 요청 주제 · 게시물 · 로그아웃'],['회원 / 리스트 / 댓글(삭제 제외) 수'],['처리 전 신고 — 누르면 신고 관리'],['최근 14일 추이 (가입 · 새 리스트)'],['카테고리별 리스트 수']],
+   api:['GET /admin/dashboard'], ex:['로딩 「불러오는 중…」'],
+   app:'앱에 없음', web:W+'admin/dashboard/page.tsx', rel:['AD-03~AD-09']},
+  {id:'AD-03', name:'회원 관리', route:'/admin/users', auth:['admin'],
+   shots:[{img:'AD-03', marks:[[232,65],[270,118],[1097,148]]}],
+   desc:[['닉네임 검색'],['표 — 닉네임 · 가입일 · 리스트 · 팔로워 · 상태(활동/정지/탈퇴)'],['피드 보기 · 이용 정지(사유 입력) / 정지 해제']],
+   api:['GET /admin/users?page&size&keyword','PATCH /admin/users/{id}/suspend {reason}','PATCH /admin/users/{id}/unsuspend'],
+   ex:['「이용을 정지했어요. 로그인과 글쓰기가 막혀요.」','「회원이 없어요」','20명씩 페이지'],
+   app:'앱에 없음', web:W+'admin/users/page.tsx', rel:['AD-05']},
+  {id:'AD-04', name:'리스트 관리', route:'/admin/lists', auth:['admin'],
+   shots:[{img:'AD-04', marks:[[232,65],[1085,152],[1085,422],[1118,622]]}],
+   desc:[['제목 또는 작성자 검색'],['숨기기 / 댓글 펼치기 — 숨긴 리스트는 작성자에게만 보임'],['"공개" 버튼이 보이는 행 = 숨김(비공개) 상태 리스트'],['펼친 댓글 — 댓글별 삭제 (되돌릴 수 없음)']],
+   api:['GET /admin/lists','PATCH /admin/lists/{id}/visibility','GET /admin/lists/{id}/comments','DELETE /admin/comments/{id}'],
+   ex:['「리스트가 없어요」/「댓글이 없어요」','확인 「이 리스트를 숨길까요? (작성자에게만 보여요)」'],
+   app:'앱에 없음', web:W+'admin/lists/page.tsx', rel:['AD-05']},
+  {id:'AD-05', name:'신고 관리', route:'/admin/reports', auth:['admin'],
+   shots:[{img:'AD-05', marks:[[232,61],[296,140],[1030,150]]}],
+   desc:[['상태 탭 — 처리 전 · 조치함 · 문제없음 · 전체'],['신고 대상(리스트·댓글·답글 미리보기) · 사유 · 신고자 · 상태'],['처리 — 리스트 숨기기 / 댓글·답글 삭제 / 작성자 정지 / 조치 완료 / 문제없음']],
+   api:['GET /admin/reports?status&page&size','PATCH /admin/reports/{id} {status}','DELETE /admin/replies/{id} + AD-03·AD-04 API'],
+   ex:['같은 대상의 처리 전 신고는 함께 닫힘 → 토스트 「{결과} (신고 N건 처리)」'],
+   app:'앱에 없음', web:W+'admin/reports/page.tsx', rel:['LS-07','AD-03','AD-04']},
+  {id:'AD-06', name:'카테고리 설정', route:'/admin/categories', auth:['admin'],
+   shots:[{img:'AD-06', marks:[[232,109],[255,208],[815,208],[922,208]]}],
+   desc:[['추가 — 한글 이름 · 영문 이름'],['순서 ↑↓'],['노출 / 숨김'],['수정 · 옮길 곳 선택 후 옮기기(리스트·요청 주제 일괄 이동) · 삭제(사용 중이면 먼저 옮기기)']],
+   api:['GET·POST /admin/categories','PUT /admin/categories/{code}','PUT /admin/categories/order','POST /admin/categories/{code}/move','DELETE /admin/categories/{code}'],
+   ex:['「리스트·요청주제를 먼저 다른 카테고리로 옮겨 주세요」'],
+   app:'앱에 없음 (앱은 GET /categories 로 받아 씀)', web:W+'admin/categories/page.tsx', rel:['LS-09','EX-01']},
+  {id:'AD-07', name:'요청 주제 관리', route:'/admin/topics', auth:['admin'],
+   shots:[{img:'AD-07', marks:[[250,78],[688,139],[772,139],[882,139]]}],
+   desc:[['요청 주제 표 — 일시 · 카테고리 · 주제&소개 · 요청자 · 닉네임'],['닉네임 — 익명 요청이면 "닉네임(익명 요청)"이어야 하지만 버그로 표시되지 않음 (부록 ②)'],['수정하기 — 제목·카테고리 수정'],['공개 / 비공개 — 공개한 주제만 EX-02·홈에 보임']],
+   api:['GET /admin/topics?cursorId&size','PUT /admin/topics/{id} {isExposed,categoryCode,title}'],
+   ex:['무한 스크롤 (cursor)'],
+   app:'앱에 없음', web:W+'admin/topics/page.tsx', rel:['EX-02']},
+  {id:'AD-08', name:'게시물(공지) 관리', route:'/admin/notice', auth:['admin'],
+   shots:[{img:'AD-08', marks:[[1010,26],[664,144],[780,144],[875,144],[988,144]]}],
+   desc:[['+ 작성하기 → AD-09'],['수정 · 삭제'],['미리보기'],['알림 보내기 — NOTICE 알림 한 건을 저장하면 모든 회원의 알림 목록에 함께 보임 (보낸 뒤 "알림 완료"). 보내는 계정으로 닉네임 "ListyWave" 회원이 있어야 함 (<code>NoticeService.java:93-101</code>)'],['공개 / 비공개']],
+   api:['GET /admin/notices','DELETE /admin/notices/{id}','POST /admin/notices/{id}/alarm','PATCH /admin/notices/{id} (공개 전환)'],
+   ex:['공개한 공지만 NT-02·NT-03 에 보임'],
+   app:'앱에 없음', web:W+'admin/notice/page.tsx, _components/NoticeItem.tsx', rel:['AD-09','NT-02','NT-01']},
+  {id:'AD-09', name:'게시물 생성', route:'/admin/notice/create', auth:['admin'],
+   shots:[{img:'AD-09', marks:[[228,60],[236,104],[236,160],[282,221],[236,410],[236,550]]}],
+   desc:[['분류 — 소식 · 이벤트 · 팁'],['제목 (30자, 알림 문구로도 쓰임)'],['소개 (30자)'],['블록 — 소제목·본문·이미지·버튼·구분선·유의, 블록마다 삭제'],['블록 추가 버튼'],['저장하기']],
+   api:['GET /admin/notices/categories','POST /admin/notices','POST /admin/notices/{id}/presigned-url → PUT → POST /admin/notices/{id}/upload-complete (이미지)','PUT /admin/notices/{id} (수정 화면)'],
+   ex:['수정은 /admin/notice/[noticeId]/edit (같은 폼)'],
+   app:'앱에 없음', web:W+'admin/notice/create/page.tsx', rel:['AD-08','NT-03']},
+ ]},
+];
+
+const AUTH = {guest:['a-guest','비로그인'], user:['a-user','로그인'], owner:['a-owner','작성자'], admin:['a-admin','관리자']};
+const esc = s => s; // 데이터는 직접 작성한 HTML 조각
+function shotHTML(shot, pc){
+  const Wd = pc ? 1280 : 390, Hd = pc ? 800 : 844;
+  const mk = (shot.marks||[]).map((m,i)=>`<span class="mk" style="left:${(m[0]/Wd*100).toFixed(2)}%;top:${(m[1]/Hd*100).toFixed(2)}%">${i+1}</span>`).join('');
+  return `<div class="shot"><img src="img/${shot.img}.jpg" alt="${shot.img} 캡처" loading="lazy">${mk}</div>`;
+}
+function marksList(arr){ return `<ol class="marks">${arr.map((d,i)=>`<li><span class="b">${i+1}</span><span>${d[0]}</span></li>`).join('')}</ol>`; }
+const specs = document.getElementById('specs'), toc = document.getElementById('toc'), sheet = document.getElementById('sheetGrid');
+for (const g of GROUPS){
+  specs.insertAdjacentHTML('beforeend', `<h3 class="group-h">${g.key} · ${g.name}</h3>`);
+  for (const s of g.items){
+    toc.insertAdjacentHTML('beforeend', `<a href="#${s.id}"><b>${s.id}</b> ${s.name}</a>`);
+    const descs = [s.desc, s.desc2, s.desc3].filter(Boolean);
+    const shots = s.shots.map((sh,i)=>`<div class="shotwrap">${shotHTML(sh,g.pc)}<p class="cap">${sh.cap? (s.shots.length>1? '캡처 '+(i+1)+' · ':'')+sh.cap : ''}</p></div>`).join('');
+    const descHTML = descs.map((d,i)=> (s.shots.length>1? `<div class="sub-h">캡처 ${i+1}${s.shots[i].cap? ' · '+s.shots[i].cap:''}</div>`:'') + marksList(d)).join('');
+    for (let i=0;i<s.shots.length;i++){
+      const n1=(s.shots[i].marks||[]).length, n2=(descs[i]||[]).length;
+      if(n1!==n2) console.error(`번호 수 불일치 ${s.id} 캡처${i+1}: 표시 ${n1} / 설명 ${n2}`);
+    }
+    specs.insertAdjacentHTML('beforeend', `
+    <article class="spec${g.pc?' pc':''}" id="${s.id}">
+      <div class="hd"><span class="id">${s.id}</span><span class="nm">${s.name}</span><span class="rt">${s.route}</span></div>
+      <div class="body">
+        <div class="shots">${shots}</div>
+        <div class="desc">${descHTML}
+          <dl class="meta">
+            <dt>권한</dt><dd>${s.auth.map(a=>`<span class="auth ${AUTH[a][0]}">${AUTH[a][1]}</span>`).join('')}</dd>
+            <dt>API</dt><dd><ul>${s.api.map(a=>`<li><code>${a}</code></li>`).join('')}</ul></dd>
+            <dt>예외</dt><dd><ul>${s.ex.map(a=>`<li>${a}</li>`).join('')}</ul></dd>
+            <dt>앱 코드</dt><dd><code>${s.app}</code></dd>
+            <dt>웹 코드</dt><dd><code>${s.web}</code></dd>
+            <dt>연결 화면</dt><dd>${s.rel.join(' · ')}</dd>
+          </dl>
+        </div>
+      </div>
+    </article>`);
+    s.shots.forEach((sh,i)=> sheet.insertAdjacentHTML('beforeend', `<div class="it${g.pc?' pc':''}">${shotHTML(sh,g.pc)}<p><b>${s.id}</b> ${s.name}${s.shots.length>1?' ('+(i+1)+')':''}</p></div>`));
+  }
+}
+const setSheet = on => { document.body.classList.toggle('sheet-mode', on); window.scrollTo(0,0); };
+document.getElementById('sheetToggle').onclick = e => { e.preventDefault(); setSheet(!document.body.classList.contains('sheet-mode')); };
+document.getElementById('sheetBack').onclick = e => { e.preventDefault(); setSheet(false); };
+const syncHash = () => { if (location.hash === '#sheet') setSheet(true); };
+window.addEventListener('hashchange', syncHash); syncHash();
+</script>
+</body>
+</html>
